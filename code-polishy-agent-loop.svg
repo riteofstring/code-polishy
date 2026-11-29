@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title description">
+  <title id="title">How Code Polishy works</title>
+  <desc id="description">A coding agent reads the rules for the files it will touch, runs one exact test after each runnable change, checks the finished task with check --git-changes and test --changed before committing, and runs the final merge gate once, locally or in CI. Findings from the task check or the gate send the agent back to fix the cause and rerun. When the gate passes, the change is ready to merge. The task check and the gate cover architecture, code quality, tests and builds, and the supply chain. Agents, developers, and CI use the same locked policy.</desc>
+
+  <defs>
+    <pattern id="paper-grid" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M .5 0 V 6 M 0 .5 H 6" fill="none" stroke="#031425" stroke-opacity=".018" />
+    </pattern>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#031425" />
+    </marker>
+    <style>
+      .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .display { font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif; font-weight: 500; }
+      .hero-title { font-size: 52px; letter-spacing: -1.2px; }
+      .step-title { font-size: 20px; font-weight: 750; letter-spacing: -.3px; }
+      .band-title { font-size: 22px; font-weight: 750; letter-spacing: -.3px; }
+      .body { font-size: 16px; font-weight: 450; }
+      .cmd { font-size: 15px; font-weight: 650; }
+      .note { font-size: 17px; font-weight: 450; }
+      .eyebrow { font-size: 14px; font-weight: 750; letter-spacing: 1.8px; }
+      .ink { fill: #031425; }
+      .soft { fill: #203346; }
+      .cream { fill: #fdf2e0; }
+      .flow { fill: none; stroke: #031425; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="790" fill="#fdf2e0" />
+  <rect width="1200" height="790" fill="url(#paper-grid)" />
+
+  <!-- Heading -->
+  <g aria-hidden="true" stroke="#031425" stroke-width="1.5">
+    <path d="M 65 67 H 101 M 83 49 V 85" />
+    <rect x="76" y="60" width="14" height="14" fill="none" />
+    <rect x="80" y="64" width="6" height="6" fill="none" />
+  </g>
+  <text x="600" y="61" class="mono eyebrow" fill="#30669d" text-anchor="middle">HOW IT WORKS</text>
+  <text x="600" y="108" class="display hero-title ink" text-anchor="middle">Checks when they count.</text>
+  <path d="M 120 137 H 1080" fill="none" stroke="#031425" stroke-opacity=".45" stroke-width="2" stroke-dasharray="2 7" />
+
+  <!-- 1 Start -->
+  <rect x="58" y="182" width="200" height="210" fill="#031425" opacity=".22" />
+  <rect x="52" y="176" width="200" height="210" fill="#010c1b" />
+  <text x="68" y="214" class="mono eyebrow" fill="#9db8d6">1 · START</text>
+  <text x="68" y="248" class="mono step-title cream">Read the rules</text>
+  <text x="68" y="280" class="mono body" fill="#dbe4ec">for the files it</text>
+  <text x="68" y="302" class="mono body" fill="#dbe4ec">will touch</text>
+  <text x="68" y="366" class="mono cmd" fill="#f2b96f">design-context</text>
+
+  <path d="M 253 281 H 272" class="flow" marker-end="url(#arrow-ink)" />
+
+  <!-- 2 Edit -->
+  <rect x="282" y="182" width="200" height="210" fill="#031425" opacity=".12" />
+  <rect x="276" y="176" width="200" height="210" fill="#f6e5cc" stroke="#031425" stroke-opacity=".42" />
+  <rect x="292" y="188" width="40" height="5" fill="#568dc7" />
+  <text x="292" y="214" class="mono eyebrow" fill="#30669d">2 · EDIT</text>
+  <text x="292" y="248" class="mono step-title ink">Quick test</text>
+  <text x="292" y="280" class="mono body soft">one exact test</text>
+  <text x="292" y="302" class="mono body soft">after a runnable</text>
+  <text x="292" y="324" class="mono body soft">change</text>
+
+  <path d="M 477 281 H 496" class="flow" marker-end="url(#arrow-ink)" />
+
+  <!-- 3 Finish -->
+  <rect x="506" y="182" width="200" height="210" fill="#031425" opacity=".12" />
+  <rect x="500" y="176" width="200" height="210" fill="#f6e5cc" stroke="#031425" stroke-opacity=".42" />
+  <rect x="516" y="188" width="40" height="5" fill="#f2b96f" />
+  <text x="516" y="214" class="mono eyebrow" fill="#30669d">3 · FINISH</text>
+  <text x="516" y="248" class="mono step-title ink">Check the task</text>
+  <text x="516" y="280" class="mono body soft">before commit</text>
+  <text x="516" y="330" class="mono cmd ink">check</text>
+  <text x="534" y="350" class="mono cmd ink">--git-changes</text>
+  <text x="516" y="370" class="mono cmd ink">test --changed</text>
+
+  <path d="M 701 281 H 720" class="flow" marker-end="url(#arrow-ink)" />
+
+  <!-- 4 Merge -->
+  <rect x="730" y="182" width="200" height="210" fill="#031425" opacity=".22" />
+  <rect x="724" y="176" width="200" height="210" fill="#133f8e" />
+  <rect x="724" y="176" width="7" height="210" fill="#568dc7" />
+  <text x="742" y="214" class="mono eyebrow" fill="#cbd8e5">4 · MERGE</text>
+  <text x="742" y="248" class="mono step-title cream">Final gate</text>
+  <text x="742" y="280" class="mono body" fill="#cbd8e5">once, locally</text>
+  <text x="742" y="302" class="mono body" fill="#cbd8e5">or in CI</text>
+  <text x="742" y="366" class="mono cmd" fill="#f2b96f">merge-gate</text>
+
+  <path d="M 925 281 H 944" class="flow" marker-end="url(#arrow-ink)" />
+
+  <!-- Ready -->
+  <rect x="954" y="182" width="200" height="210" fill="#031425" opacity=".14" />
+  <rect x="948" y="176" width="200" height="210" fill="#258030" stroke="#031425" />
+  <text x="964" y="214" class="mono eyebrow cream">GATE PASSES</text>
+  <text x="964" y="248" class="mono step-title cream">Ready to</text>
+  <text x="964" y="274" class="mono step-title cream">merge</text>
+  <text x="964" y="306" class="mono body" fill="#d9ecd9">no blocking</text>
+  <text x="964" y="328" class="mono body" fill="#d9ecd9">findings left</text>
+
+  <!-- Findings loop -->
+  <path d="M 600 387 V 442" class="flow" marker-end="url(#arrow-ink)" />
+  <path d="M 824 387 V 442" class="flow" marker-end="url(#arrow-ink)" />
+  <path d="M 376 452 V 392" class="flow" marker-end="url(#arrow-ink)" />
+  <rect x="282" y="460" width="648" height="70" fill="#031425" opacity=".14" />
+  <rect x="276" y="454" width="648" height="70" fill="#cabce7" stroke="#031425" />
+  <text x="600" y="481" class="mono eyebrow" fill="#30669d" text-anchor="middle">FINDINGS</text>
+  <text x="600" y="509" class="mono band-title ink" text-anchor="middle">Agent fixes the cause and reruns</text>
+
+  <!-- Coverage -->
+  <text x="52" y="580" class="mono eyebrow" fill="#30669d">WHAT STEPS 3 AND 4 CHECK</text>
+  <rect x="58" y="600" width="1096" height="112" fill="#031425" opacity=".12" />
+  <rect x="52" y="594" width="1096" height="112" fill="#f6e5cc" stroke="#031425" stroke-opacity=".42" />
+
+  <g>
+    <rect x="80" y="612" width="40" height="5" fill="#568dc7" />
+    <text x="80" y="646" class="mono step-title ink">Architecture</text>
+    <text x="80" y="672" class="mono body soft">imports follow declared</text>
+    <text x="80" y="692" class="mono body soft">module boundaries</text>
+  </g>
+
+  <g>
+    <rect x="354" y="612" width="40" height="5" fill="#cabce7" />
+    <text x="354" y="646" class="mono step-title ink">Code quality</text>
+    <text x="354" y="672" class="mono body soft">lint, types, dead code,</text>
+    <text x="354" y="692" class="mono body soft">complexity, file size</text>
+  </g>
+
+  <g>
+    <rect x="628" y="612" width="40" height="5" fill="#f2b96f" />
+    <text x="628" y="646" class="mono step-title ink">Tests + builds</text>
+    <text x="628" y="672" class="mono body soft">required suites and</text>
+    <text x="628" y="692" class="mono body soft">builds really run</text>
+  </g>
+
+  <g>
+    <rect x="902" y="612" width="40" height="5" fill="#258030" />
+    <text x="902" y="646" class="mono step-title ink">Supply chain</text>
+    <text x="902" y="672" class="mono body soft">pinned, aged, and</text>
+    <text x="902" y="692" class="mono body soft">vulnerability-checked</text>
+  </g>
+
+  <text x="600" y="752" class="mono note soft" text-anchor="middle">Agents, developers, and CI share one locked policy. One gate per merge, not a check per edit.</text>
+</svg>

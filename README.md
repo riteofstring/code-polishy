@@ -6,33 +6,69 @@
 ignore.**
 
 Code Polishy gives every coding agent the same definition of done and enforces
-it before code merges.
+it before code merges. Agents catch problems while a change is still fresh, and
+one final gate blocks whatever is left.
 
-## What it does
+![How Code Polishy works: an agent reads the rules for the files it will touch,
+runs one exact test after each runnable change, checks the finished task before
+committing, and runs one final merge gate. Findings send it back to fix the
+cause. The checks cover architecture, code quality, tests and builds, and the
+supply chain.](./code-polishy-agent-loop.svg)
 
-Code Polishy keeps today's agent code from becoming tomorrow's cleanup.
+<details>
+<summary>The same loop as text</summary>
 
-- Stops agents from tangling parts of your codebase together.
-- Flags giant files and hard-to-follow functions before they become expensive
-  to change.
-- Makes "done" include the tests, builds, and project checks your repo requires.
-- Protects your software supply chain from surprise dependency changes and
-  known vulnerabilities.
-- Shows where repository space goes and what caused its growth.
-- Shows week by week how new code holds up after it lands.
+| When                           | What the agent runs                                                           |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| Before editing unfamiliar code | `./code-polishyw design-context --files PATH...`                              |
+| After a runnable change        | One affected test                                                             |
+| Task complete                  | `./code-polishyw check --git-changes`, then `test --changed --base TASK_BASE` |
+| Merge or release               | `./code-polishyw merge-gate --base MERGE_TARGET`, once, locally or in CI      |
+| Any finding                    | Fix the cause and rerun; the saved report keeps every finding and its remedy  |
 
-Agents catch problems while the change is still fresh, and one final gate stops
-unresolved issues before merge.
+The locked [agent workflow](docs/agent-workflows.md) is the full contract.
 
-For sensitive changes, an optional experimental
-[behavior review](docs/policies/behavior-review.md) can compare the result with
-the user's request.
+</details>
 
-## How it works
+## What it checks
 
-![Code Polishy architecture: agents, developers, and CI run repository changes
-through shared policy checks, returning findings or a merge-ready
-result.](./code-polishy-architecture.svg)
+| Area             | What blocks a merge                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture     | An import between modules that the repo did not declare, or a dependency cycle                                                   |
+| Code quality     | Functions at complexity 10 (Python, JavaScript, TypeScript) or 12 (Go), files over 2,500 lines, lint, type and dead-code errors  |
+| Tests and builds | A module with no quick test suite, empty tests, test commands that pass without running tests, a failing required suite or build |
+| Supply chain     | Unpinned dependencies, lockfile drift, releases younger than 30 days, known vulnerabilities                                      |
+
+A repo can tighten these limits but cannot loosen them or switch a built-in
+check off. An exception names one exact finding, an owner, a reason and an
+expiry date.
+
+Every finding names the rule, the place, the remedy and the next command.
+Trimmed output from a two-module example:
+
+```text
+$ ./code-polishyw check --files billing/price.go
+FAILED errors=2 warnings=0 information=0
+FAIL quality.goComplexity               billing/price.go [Price] relation=selected remedy=R1 next=C1
+     line 5 function Price has cyclomatic complexity 15; must be below 12
+FAIL architecture.moduleDependency      billing/price.go:3:8 [checkout] relation=selected remedy=R2 next=C2
+     line 3 module "billing" imports module "checkout" without declaring dependsOn
+REMEDY R1 (1 finding):
+     remedy: Simplify the reported function's branching and extract cohesive operations while preserving its observable behavior.
+```
+
+Two reports describe the repo and never block:
+
+- [`size`](docs/repository-size.md) shows where repository space goes and what
+  grew.
+- [`trends`](docs/repository-trends.md) shows week by week how new code holds
+  up after it lands: lines rewritten within 14 days, copied code, reverts and
+  flaky tests.
+
+Optional extras: [mutation testing](docs/policies/test-strength.md),
+[container image scanning](docs/artifact-security.md), and an experimental
+[behavior review](docs/policies/behavior-review.md) that compares a sensitive
+change with the user's request.
 
 ## Set it up
 
@@ -43,95 +79,49 @@ Set up Code Polishy in this repository. Follow
 https://github.com/riteofstring/code-polishy.
 ```
 
-New setups use the latest stable release unless you name a tag such as
-`v1.2.3`. Each repository stays on its locked release until you upgrade it.
+The agent follows the [agent setup guide](docs/ai-adoption.md). New setups use
+the latest stable release unless you name a tag such as `v1.2.3`.
 
-After cloning a repository that already uses Code Polishy, install that release:
+After cloning a repository that already uses Code Polishy, install its locked
+release:
 
 ```sh
 ./code-polishyw setup
 ```
 
-PowerShell uses `.\code-polishyw.ps1 setup`. Initial adoption requires Git.
-Allow about 1 GB of disk space. Windows x64 works without WSL or Git Bash.
-
-See the [agent setup guide](docs/ai-adoption.md) or the
-[manual setup guide](docs/installation.md) for the full process.
-
-## How agents use it
-
-A coding agent uses the pinned wrapper and retains context while its release,
-policy and scope remain applicable. Retrieve missing guidance once:
-
-```sh
-./code-polishyw docs read agent-workflows verification
-./code-polishyw design-context --module MODULE
-```
-
-Known scope with optional review needs no initialization command. Record Git
-HEAD once for task-scoped verification. When context selects review, capture the
-exact request with `behavior-review capture-intent --intent-file -` before editing. Planned files use
-`--new-path PATH`; optional context works in an ordinary dirty checkout.
-
-After useful focused tests during editing, a completed source task uses
-`check --git-changes` and `test --changed --base TASK_BASE`. A genuine merge gate
-subsumes that final sequence; run it once through the configured owner. Dependency
-review and supplemental suites remain conditional on their own events.
-
-Read the saved report to inspect warnings or omitted findings without rerunning
-verification. The [report guide](docs/reports.md#capture-once-inspect-the-saved-report)
-shows how to preserve the original exit status. The locked
-[agent workflow](docs/agent-workflows.md) covers selected checkpoints,
-behavior review, failed-gate recovery and CI evidence transfer.
+PowerShell uses `.\code-polishyw.ps1 setup`. The
+[manual setup guide](docs/installation.md) covers everything else.
 
 ## Languages
 
-Code Polishy keeps its built-in tools fixed until you upgrade, so local and CI
-checks stay consistent. Built-in support covers Go, JavaScript, TypeScript,
-Python, and shell scripts.
+| Language                   | Built-in checks                                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Go, JavaScript, TypeScript | Formatting, lint, types, dead code, complexity, module direction, locked dependencies                                                                     |
+| Python                     | The same, per contained project, with Ruff, Vulture and ty. Unused-code candidates are advisory                                                           |
+| Shell                      | Syntax errors and common safety problems                                                                                                                  |
+| Rust (beta)                | Contained Cargo projects; tools install separately with `./code-polishyw install-rust`. Read the [beta scope](docs/installation.md#rust-beta-scope) first |
+| Anything else              | Reviewed [language packs](docs/adding-a-language.md) or repo-owned checks. Code Polishy runs and enforces them but does not supply their tools            |
 
-This branch also includes **Rust beta support** for contained Cargo projects.
-Rust tools install separately with `./code-polishyw install-rust`; repositories
-without Rust avoid the SDK and Nextest payload. The beta covers the supported
-formatting, compiler, source-analysis, dependency and native-test paths.
-Unsupported semantics produce blocking findings. Read the
-[Rust beta scope](docs/installation.md#rust-beta-scope) before adopting it.
+## At a glance
 
-- **Go, JavaScript, and TypeScript:** Formats code and catches likely bugs,
-  type errors, unused code, and overly complex functions. Locked dependencies
-  are checked for known vulnerabilities.
-- **Python:** Formats and lints each contained project, then checks complexity,
-  dead code, types, module direction, and locked dependencies.
-- **Shell scripts:** Catches syntax errors and common safety problems.
+| Topic        | Details                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runs         | As a local CLI in your checkout and in CI. Checks are deterministic; Code Polishy never calls an AI model                                   |
+| Platforms    | macOS and Linux on arm64 and x64, Windows x64 without WSL or Git Bash                                                                       |
+| Needs        | Git for initial adoption and about 1 GB of disk space                                                                                       |
+| In your repo | `.code-polishy.lock.json` pins the release, `.code-polishy.json` describes modules, tests and exceptions, `AGENTS.md` instructs every agent |
+| Upgrades     | Policy and bundled tools stay fixed until you upgrade, so local and CI results match                                                        |
+| Maturity     | Pre-1.0. Rust support is beta and behavior review is experimental. See the [changelog](CHANGELOG.md)                                        |
+| License      | Apache-2.0. See [LICENSE](LICENSE)                                                                                                          |
 
-Code Polishy also rejects empty Go tests and obvious test commands that can
-pass without running tests. Optional mutation testing can provide deeper proof.
-
-Other languages can use reviewed [language packs](docs/adding-a-language.md) or
-repo-owned checks. Code Polishy runs and enforces them but does not supply their
-tools.
-
-## What stays in your repo
-
-Three checked-in files keep every agent aligned:
-
-- `.code-polishy.lock.json` keeps the policy and tools stable until you choose
-  to upgrade.
-- `.code-polishy.json` describes your code boundaries, tests, commands, and
-  exceptions once.
-- `AGENTS.md` gives every coding agent the managed operating instructions and
-  may append bounded repository-specific project principles.
-
-Your prompts can stay focused on what you want built.
+After setup, `AGENTS.md` carries the operating instructions, so your prompts
+can stay focused on what you want built.
 
 ## More
 
 - [All docs](docs/README.md)
 - [Agent workflows](docs/agent-workflows.md)
-- [Repository size](docs/repository-size.md)
-- [Repository trends](docs/repository-trends.md)
 - [Architecture rules](docs/policies/architecture.md)
+- [Code quality rules](docs/policies/code-quality.md)
 - [Test rules](docs/policies/verification.md)
 - [Dependency rules](docs/policies/supply-chain.md)
-
-Apache-2.0 licensed. See [LICENSE](LICENSE).
