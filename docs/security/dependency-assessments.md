@@ -6,11 +6,11 @@ The withdrawn glob advisory, Zod configuration validation, and the aged TOML fix
 reviewed on 2026-10-23 UTC.
 Zod configuration boundaries and available fixes rechecked on 2026-11-26 UTC.
 Minimatch globparts amplification, resolved callers, and available fixes
-rechecked on 2026-11-16 UTC.
+rechecked on 2026-11-29 UTC.
 Go HTTP/1 server body-limit applicability reviewed on 2026-11-16 UTC.
 Fast-uri service boundaries and current advisories rechecked on 2026-11-20 UTC;
 the completed Go toolchain early-admission exception was removed that day.
-Assessment owner: Codex.
+Assessment owner: Codex, except the minimatch assessments, which Claude owns.
 
 The vulnerability assessments cover `go.mod`, `tools/javascript/pnpm-lock.yaml`
 and `providers/javascript/pnpm-lock.yaml`, at the exact versions recorded in
@@ -222,7 +222,7 @@ The first fixed release, 11.0.1, was
 there is no aged fix or compatible 3.x/10.x backport. Forcing a fresh major
 outside the callers' supported ranges would add admission and compatibility
 risk without removing a reachable path. Retain the aged versions with these
-two assessments, owned by Codex and expiring on 2026-11-27. Recheck upstream
+two assessments, owned by Claude and expiring on 2026-12-17. Recheck upstream
 ranges and supported backports by expiry; evaluate a compatible fixed upgrade
 when available. Reassess immediately if the caller graph, parser authority,
 or minimatch options change. Do not extend this conclusion to other glob
@@ -235,6 +235,22 @@ disabled project-service boundary are unchanged. The npm registry still lists
 no fixed 10.x backport; 11.0.1 first becomes aged on November 26 at 22:26:03 UTC.
 Keep the exact existing versions and evaluate a supported update by November 27.
 This renewal changes no package, lock, enabled API, or exception category.
+
+The November 29 reassessment found the advisory unchanged since November 4,
+with its affected range still 7.0.0 up to 11.0.1. The npm registry lists no
+fixed 10.x release. Minimatch 11.0.1 through 11.0.3 now meet the 30-day
+minimum, but `@typescript-eslint/typescript-estree` 8.64.0 requires `^10.2.2`.
+The first release requiring `^11.0.1` is 8.73.0, published with
+`@typescript-eslint/parser` 8.73.0 on 2026-11-16 at 17:08:01 UTC, so it becomes
+aged on December 16. Both installed typescript-estree copies still call
+minimatch only from `useProgramFromProjectService.js` with `{ dot: true }` for
+`allowDefaultProject`. Both minimatch copies still default `optimizationLevel`
+to 1 and enter the affected preprocessing only at level 2. Neither parser
+configuration sets `projectService` or `allowDefaultProject`. Keep the exact
+existing versions. By December 17, update `@typescript-eslint/parser` in both
+manifests to an aged release that resolves a fixed minimatch, then remove these
+two assessments. This renewal changes no package, lock, enabled API, or
+exception category.
 
 ## URI processing
 
