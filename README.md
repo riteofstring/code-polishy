@@ -89,8 +89,13 @@ release:
 ./code-polishyw setup
 ```
 
-PowerShell uses `.\code-polishyw.ps1 setup`. The
+PowerShell uses `.\code-polishyw.ps1 setup`. Allow about 1 GB of disk space.
+macOS, Linux and Windows x64 are supported, with no WSL or Git Bash needed. The
 [manual setup guide](docs/installation.md) covers everything else.
+
+Setup checks in a locked release, a description of your modules and tests, and
+an `AGENTS.md` that instructs every agent, so your prompts can stay focused on
+what you want built. Policy and tools stay fixed until you upgrade.
 
 ## Languages
 
@@ -102,21 +107,6 @@ PowerShell uses `.\code-polishyw.ps1 setup`. The
 | Rust (beta)                | Contained Cargo projects; tools install separately with `./code-polishyw install-rust`. Read the [beta scope](docs/installation.md#rust-beta-scope) first |
 | Anything else              | Reviewed [language packs](docs/adding-a-language.md) or repo-owned checks. Code Polishy runs and enforces them but does not supply their tools            |
 
-## At a glance
-
-| Topic        | Details                                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runs         | As a local CLI in your checkout and in CI. Checks are deterministic; Code Polishy never calls an AI model                                   |
-| Platforms    | macOS and Linux on arm64 and x64, Windows x64 without WSL or Git Bash                                                                       |
-| Needs        | Git for initial adoption and about 1 GB of disk space                                                                                       |
-| In your repo | `.code-polishy.lock.json` pins the release, `.code-polishy.json` describes modules, tests and exceptions, `AGENTS.md` instructs every agent |
-| Upgrades     | Policy and bundled tools stay fixed until you upgrade, so local and CI results match                                                        |
-| Maturity     | Pre-1.0. Rust support is beta and behavior review is experimental. See the [changelog](CHANGELOG.md)                                        |
-| License      | Apache-2.0. See [LICENSE](LICENSE)                                                                                                          |
-
-After setup, `AGENTS.md` carries the operating instructions, so your prompts
-can stay focused on what you want built.
-
 ## More
 
 - [All docs](docs/README.md)
@@ -125,3 +115,5 @@ can stay focused on what you want built.
 - [Code quality rules](docs/policies/code-quality.md)
 - [Test rules](docs/policies/verification.md)
 - [Dependency rules](docs/policies/supply-chain.md)
+
+Apache-2.0 licensed. See [LICENSE](LICENSE).
