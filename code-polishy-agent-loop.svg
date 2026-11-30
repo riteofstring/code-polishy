@@ -39,13 +39,14 @@
   <path d="M 120 137 H 1080" fill="none" stroke="#031425" stroke-opacity=".45" stroke-width="2" stroke-dasharray="2 7" />
 
   <!-- 1 Start -->
-  <rect x="58" y="182" width="200" height="210" fill="#031425" opacity=".22" />
-  <rect x="52" y="176" width="200" height="210" fill="#010c1b" />
-  <text x="68" y="214" class="mono eyebrow" fill="#9db8d6">1 · START</text>
-  <text x="68" y="248" class="mono step-title cream">Read the rules</text>
-  <text x="68" y="280" class="mono body" fill="#dbe4ec">for the files it</text>
-  <text x="68" y="302" class="mono body" fill="#dbe4ec">will touch</text>
-  <text x="68" y="366" class="mono cmd" fill="#f2b96f">design-context</text>
+  <rect x="58" y="182" width="200" height="210" fill="#031425" opacity=".12" />
+  <rect x="52" y="176" width="200" height="210" fill="#f6e5cc" stroke="#031425" stroke-opacity=".42" />
+  <rect x="68" y="188" width="40" height="5" fill="#031425" />
+  <text x="68" y="214" class="mono eyebrow" fill="#30669d">1 · START</text>
+  <text x="68" y="248" class="mono step-title ink">Read the rules</text>
+  <text x="68" y="280" class="mono body soft">for the files it</text>
+  <text x="68" y="302" class="mono body soft">will touch</text>
+  <text x="68" y="366" class="mono cmd ink">design-context</text>
 
   <path d="M 253 281 H 272" class="flow" marker-end="url(#arrow-ink)" />
 
