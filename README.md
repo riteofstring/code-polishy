@@ -94,7 +94,10 @@ what you want built. Policy and tools stay fixed until you upgrade.
 
 ## More
 
-- [All docs](docs/README.md)
+This README covers the core workflow. [All docs](docs/README.md) cover the
+rest, including isolated task sessions, test result reuse, upgrades,
+machine-readable reports and agent review guides.
+
 - [Agent workflows](docs/agent-workflows.md)
 - [Architecture rules](docs/policies/architecture.md)
 - [Code quality rules](docs/policies/code-quality.md)
