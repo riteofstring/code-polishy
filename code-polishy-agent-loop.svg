@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
   <title id="title">How agents use Code Polishy</title>
-  <desc id="description">A coding agent reads the rules for the files it will touch, runs one exact test after each runnable change, checks the finished task with check --git-changes and test --changed before committing, and runs the final merge gate once, locally or in CI. Findings from the task check or the gate send the agent back to fix the cause and rerun. When the gate passes, the change is ready to merge. The task check and the gate cover architecture, code quality, tests and builds, and the supply chain. Agents, developers, and CI use the same locked policy.</desc>
+  <desc id="description">A coding agent reads the rules for the files it will touch, runs one exact test after each runnable change, checks the finished task with check --git-changes and test --changed before committing, and runs the final merge gate once, locally or in CI. Findings from the task check or the gate send the agent back to fix the cause and rerun. When the gate passes, the change is ready to merge. The task check and the gate cover architecture, code quality, tests and builds, and the supply chain.</desc>
 
   <defs>
     <pattern id="paper-grid" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -26,8 +26,8 @@
     </style>
   </defs>
 
-  <rect width="1200" height="790" fill="#fdf2e0" />
-  <rect width="1200" height="790" fill="url(#paper-grid)" />
+  <rect width="1200" height="760" fill="#fdf2e0" />
+  <rect width="1200" height="760" fill="url(#paper-grid)" />
 
   <!-- Heading -->
   <g aria-hidden="true" stroke="#031425" stroke-width="1.5">
@@ -138,5 +138,4 @@
     <text x="902" y="692" class="mono body soft">vulnerability-checked</text>
   </g>
 
-  <text x="600" y="752" class="mono note soft" text-anchor="middle">Agents, developers, and CI share one locked policy. One gate per merge, not a check per edit.</text>
 </svg>
