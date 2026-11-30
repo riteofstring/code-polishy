@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title description">
-  <title id="title">How Code Polishy works</title>
+  <title id="title">How agents use Code Polishy</title>
   <desc id="description">A coding agent reads the rules for the files it will touch, runs one exact test after each runnable change, checks the finished task with check --git-changes and test --changed before committing, and runs the final merge gate once, locally or in CI. Findings from the task check or the gate send the agent back to fix the cause and rerun. When the gate passes, the change is ready to merge. The task check and the gate cover architecture, code quality, tests and builds, and the supply chain. Agents, developers, and CI use the same locked policy.</desc>
 
   <defs>
@@ -35,7 +35,7 @@
     <rect x="76" y="60" width="14" height="14" fill="none" />
     <rect x="80" y="64" width="6" height="6" fill="none" />
   </g>
-  <text x="600" y="96" class="display hero-title ink" text-anchor="middle">How it works</text>
+  <text x="600" y="96" class="display hero-title ink" text-anchor="middle">How agents use Code Polishy</text>
   <path d="M 120 137 H 1080" fill="none" stroke="#031425" stroke-opacity=".45" stroke-width="2" stroke-dasharray="2 7" />
 
   <!-- 1 Start -->

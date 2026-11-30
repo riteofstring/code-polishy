@@ -9,7 +9,7 @@ Code Polishy gives every coding agent the same definition of done and enforces
 it before code merges. Agents catch problems while a change is still fresh, and
 one final gate blocks whatever is left.
 
-![How Code Polishy works: an agent reads the rules for the files it will touch,
+![How agents use Code Polishy: an agent reads the rules for the files it will touch,
 runs one exact test after each runnable change, checks the finished task before
 committing, and runs one final merge gate. Findings send it back to fix the
 cause. The checks cover architecture, code quality, tests and builds, and the
