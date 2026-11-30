@@ -15,21 +15,6 @@ committing, and runs one final merge gate. Findings send it back to fix the
 cause. The checks cover architecture, code quality, tests and builds, and the
 supply chain.](./code-polishy-agent-loop.svg)
 
-<details>
-<summary>The same loop as text</summary>
-
-| When                           | What the agent runs                                                           |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| Before editing unfamiliar code | `./code-polishyw design-context --files PATH...`                              |
-| After a runnable change        | One affected test                                                             |
-| Task complete                  | `./code-polishyw check --git-changes`, then `test --changed --base TASK_BASE` |
-| Merge or release               | `./code-polishyw merge-gate --base MERGE_TARGET`, once, locally or in CI      |
-| Any finding                    | Fix the cause and rerun; the saved report keeps every finding and its remedy  |
-
-The locked [agent workflow](docs/agent-workflows.md) is the full contract.
-
-</details>
-
 ## What it checks
 
 | Area             | What blocks a merge                                                                                                              |
