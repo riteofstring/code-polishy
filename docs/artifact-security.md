@@ -37,6 +37,20 @@ Each run:
    manifest beneath `.code-polishy-reports/artifact-security` by default; and
 10. removes temporary containers, images, archives, and databases.
 
+Recommended and full merge gates prepare the scanner and download and validate
+the database after source checks, before ordinary test suites and builds. Artifact
+capture and scanning remain after the build and use that same private database;
+there is no second download. Database freshness and scanner assessment expiry are
+checked again before scanning, and the existing end-of-scan validation still
+applies. Every exit after preparation cleans up the scanner and private workspace,
+including test and build failures.
+
+An artifact-security operation failure inside a merge gate points to
+`merge-gate --base REF --resume` with the original base. An unchanged failed gate
+can reuse eligible passing ordinary suites while preparing and scanning again.
+A successful registry API request does not prove that database blobs can be
+downloaded; database acquisition itself must succeed before tests begin.
+
 HIGH and CRITICAL vulnerabilities, secrets, image-config misconfigurations,
 and end-of-life operating systems are blocking. Secret matches are never copied
 into normalized findings or reports.

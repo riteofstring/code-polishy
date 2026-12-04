@@ -11,9 +11,8 @@ import (
 
 const governedDockerCommandPrefix = "artifact-security-docker-"
 
-func PlannedCommands(repo repository.Repository) []policy.Command {
-	targets := repo.Config.SupplyChain.ArtifactSecurity.Targets
-	if len(targets) == 0 {
+func PreparationCommands(repo repository.Repository) []policy.Command {
+	if len(repo.Config.SupplyChain.ArtifactSecurity.Targets) == 0 {
 		return nil
 	}
 	commands := []policy.Command{
@@ -25,11 +24,18 @@ func PlannedCommands(repo repository.Repository) []policy.Command {
 		plannedDockerCommand("build-scanner"),
 	}
 	commands = appendScannerCommands(commands, "scanner-version")
-	commands = appendScannerCommands(commands, "database-download")
-	commands = append(commands,
+	return appendScannerCommands(commands, "database-download")
+}
+
+func ScanCommands(repo repository.Repository) []policy.Command {
+	targets := repo.Config.SupplyChain.ArtifactSecurity.Targets
+	if len(targets) == 0 {
+		return nil
+	}
+	commands := []policy.Command{
 		plannedDockerCommand("scanner-inspect"),
 		plannedDockerCommand("scanner-save"),
-	)
+	}
 	commands = appendScannerCommands(commands, "scanner-self-observed")
 	if scannerHasOpenVEX(repo) {
 		commands = appendScannerCommands(commands, "scanner-self-enforced")

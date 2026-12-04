@@ -121,7 +121,7 @@ func (operation operationContext) remedy(phase string, err error) string {
 	case err != nil && strings.Contains(err.Error(), "permission denied"):
 		return fmt.Sprintf("The scanner ran as %s on a %s daemon and could not use its private mounts. Confirm that this identity maps to the calling user on the selected daemon and that TMPDIR is on a filesystem the daemon can access, or select another local daemon with DOCKER_HOST or DOCKER_CONTEXT.", operation.user, operation.daemon.mode())
 	case phase == "vulnerability-database":
-		return "Confirm that containers on the selected Docker daemon can reach the scanner's database registry over HTTPS, then rerun artifact-security; do not reuse a stale database."
+		return "Restore HTTPS database blob downloads from the scanner's registry on the selected Docker daemon; a reachable registry API alone does not establish download availability. A fresh database is required."
 	case phase == "scanner-runtime" || phase == "self-scan" || phase == "database-immutability" || phase == "cleanup":
 		return "Resolve the reported Docker or scanner failure on the selected daemon, then rerun artifact-security; the locked release owns scanner execution and limits; the authenticated manifest selects its image and assessments."
 	}

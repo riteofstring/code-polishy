@@ -381,7 +381,7 @@ func TestGatePlanMatchesScansWithoutScannerOrTargetSuppressions(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := repository.Repository{Root: root, PolicyRoot: policyRoot, Config: policy.Config{SupplyChain: policy.SupplyChain{ArtifactSecurity: policy.ArtifactSecurity{OutputDirectory: ".code-polishy-reports/artifact-security", Targets: []policy.ArtifactTarget{{Name: "agent", Mode: "archive", Archive: "agent.tar", OpenVEX: "empty.json"}}}}}}
-	planned := PlannedCommands(repo)
+	planned := append(PreparationCommands(repo), ScanCommands(repo)...)
 	boundary := fixedAdvisoryBoundary(t, manifest.TrivyVersion, "amd64")
 	boundary.findings = nil
 	result := Run(t.Context(), repo, boundary)

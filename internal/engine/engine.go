@@ -40,6 +40,7 @@ type Engine struct {
 	gitLabInspection     supplychain.GitLabInspection
 	securityScans        *securityScanRunner
 	securityClock        func() time.Time
+	preparedArtifactScan *artifactsecurity.PreparedScan
 }
 
 func Open(repoRoot, policyRoot, configPath string) (*Engine, error) {

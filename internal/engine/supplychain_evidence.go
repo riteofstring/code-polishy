@@ -39,7 +39,7 @@ func (engine *Engine) onlineSupplyChain(ctx context.Context, files []string, fin
 		notes = engine.deferredSupplyChainChecks(selection)
 	} else {
 		findings = append(findings, quality.RunCommandsForProfiles(ctx, engine.Repository, selection, engine.Runner, "supply-chain", "supply-chain-online", "security")...)
-		artifacts := artifactsecurity.Run(ctx, engine.Repository, engine.Runner)
+		artifacts := engine.scanArtifacts(ctx)
 		observations.ContainerTargets = artifacts.ScannedTargets
 		findings = append(findings, artifacts.Findings...)
 		notes = artifacts.Notes
@@ -55,6 +55,13 @@ func (engine *Engine) onlineSupplyChain(ctx context.Context, files []string, fin
 		findings = append(findings, securityEvidenceFinding(fmt.Errorf("a package scan failed or its evidence expired during verification")))
 	}
 	return findings, after, notes, verification, observations
+}
+
+func (engine *Engine) scanArtifacts(ctx context.Context) artifactsecurity.Result {
+	if engine.preparedArtifactScan != nil {
+		return engine.preparedArtifactScan.Scan(ctx)
+	}
+	return artifactsecurity.Run(ctx, engine.Repository, engine.Runner)
 }
 
 func (engine *Engine) deferredSupplyChainChecks(selection repository.Selection) []string {

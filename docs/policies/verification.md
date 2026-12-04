@@ -778,6 +778,14 @@ run directory exists, resume transparently executes the complete gate. An exact
 run directory with a missing, incomplete, malformed, or mismatched report is
 not treated as absent and remains an operational error.
 
+For configured container targets, recommended and full merge gates acquire and
+validate the scanner database after source checks and before ordinary test suites
+and builds. Artifact scans still consume the post-build targets and the same
+private database. Preparation failure stops before those suites; later failures
+retain their test receipts. Artifact-operation diagnostics include the original
+base and `--resume` recovery command. Preparation is repeated on a resumed run;
+it does not reuse a previous run's database or relax security freshness.
+
 Every reused suite gets a new receipt inside the current execution. That
 receipt carries validated provenance back to the original executed suite, so a
 second identical retry after another late failure remains loadable without

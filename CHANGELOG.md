@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.35.1 - 2026-12-04
+
+- Prepare the artifact scanner and download its vulnerability database before
+  merge-gate test suites and builds. Reuse that private database for subsequent
+  artifact scans, retain freshness checks, and clean up after early failures.
+- Point artifact-security failures within a merge gate to the exact
+  `merge-gate --base REF --resume` command so unchanged retries can reuse
+  eligible passing test suites.
+
 ## 0.35.0 - 2026-11-26
 
 - Make ordinary workflow context reusable and initialization conditional; expose

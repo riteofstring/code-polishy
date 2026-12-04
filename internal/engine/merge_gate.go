@@ -238,6 +238,15 @@ func (engine *Engine) withMergeGateMetadata(ctx context.Context, report Report, 
 	if plan.FirstAdoption {
 		report.Notes = append(report.Notes, firstAdoptionMergeGateReason(plan.BaseConfigurationPath, plan.Selection.Base))
 	}
+	for index := range report.Findings {
+		finding := &report.Findings[index]
+		if finding.Check == "artifactSecurity.operation" {
+			finding.Remediation.NextCommand = &policy.FindingCommand{
+				Argv: []string{"code-polishy", "merge-gate", "--base", base, "--resume"}, Cwd: ".",
+			}
+			finding.Remediation.Summary += " Resume the unchanged merge gate to reuse eligible passing test suites."
+		}
+	}
 	return withMergePolicy(report, plan.Level, base, plan.Reasons)
 }
 
@@ -321,6 +330,7 @@ func (engine *Engine) planOrdinaryMergeGateExecution(plan MergeGateExecutionPlan
 		}
 	}
 	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.Check, plannedPolicyCheckCommands(engine.Repository, checkSelection, "gate"))...)
+	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.ArtifactSecurity, artifactsecurity.PreparationCommands(engine.Repository))...)
 	plan.Commands = append(plan.Commands, mergeGateSuiteCommands(engine.Repository, plan.Tests.Suites)...)
 	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.Build, quality.CommandsForProfiles(engine.Repository, checkSelection, "build"))...)
 	return engine.appendMergeGateSupplyChainCommands(plan)
@@ -359,7 +369,7 @@ func (engine *Engine) appendMergeGateSupplyChainCommands(plan MergeGateExecution
 	}
 	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.SupplyChain, onlineCommands)...)
 	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.SupplyChain, quality.CommandsForProfiles(engine.Repository, supplySelection, "supply-chain", "supply-chain-online", "security"))...)
-	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.ArtifactSecurity, artifactsecurity.PlannedCommands(engine.Repository))...)
+	plan.Commands = append(plan.Commands, mergeGateCheckCommands(gaterun.ArtifactSecurity, artifactsecurity.ScanCommands(engine.Repository))...)
 	return plan, nil
 }
 
@@ -686,17 +696,7 @@ func (engine *Engine) fullMergeGate(ctx context.Context, tests testpolicy.Plan) 
 	if HasFindings(checked) {
 		return engine.combine(doctor, checked), nil
 	}
-	verified, err := engine.testExactPlan(ctx, tests, selection, true)
-	if err != nil || HasFindings(verified) {
-		return engine.combine(engine.combine(doctor, checked), verified), err
-	}
-	buildFindings := quality.RunCommands(ctx, engine.Repository, selection, engine.Runner, "build")
-	built := engine.finish(buildFindings, []string{"completed full build profile"})
-	if HasFindings(built) {
-		return engine.combine(engine.combine(engine.combine(doctor, checked), verified), built), nil
-	}
-	supply, err := engine.SupplyChain(ctx, false)
-	return engine.combine(engine.combine(engine.combine(engine.combine(doctor, checked), verified), built), supply), err
+	return engine.mergeGateAfterChecks(ctx, selection, tests, engine.combine(doctor, checked), "completed full build profile")
 }
 
 func (engine *Engine) recommendedMergeGateWithTests(ctx context.Context, selection repository.Selection, tests testpolicy.Plan) (Report, error) {
@@ -709,19 +709,7 @@ func (engine *Engine) recommendedMergeGateWithTests(ctx context.Context, selecti
 	if HasFindings(checked) {
 		return report, nil
 	}
-	verified, err := engine.testExactPlan(ctx, tests, selection, true)
-	report = engine.combine(report, verified)
-	if err != nil || HasFindings(verified) {
-		return report, err
-	}
-	buildFindings := quality.RunCommands(ctx, engine.Repository, selection, engine.Runner, "build")
-	built := engine.finish(buildFindings, []string{"completed applicable build profile"})
-	report = engine.combine(report, built)
-	if HasFindings(built) {
-		return report, nil
-	}
-	supply, err := engine.SupplyChain(ctx, false)
-	return engine.combine(report, supply), err
+	return engine.mergeGateAfterChecks(ctx, selection, tests, report, "completed applicable build profile")
 }
 
 func (engine *Engine) documentationMergeGate(ctx context.Context, selection repository.Selection) (Report, error) {

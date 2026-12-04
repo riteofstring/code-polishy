@@ -1,6 +1,7 @@
 package artifactsecurity
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -8,11 +9,98 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/repository"
 	"github.com/riteofstring/code-polishy/internal/runner"
 )
+
+func TestPreparedScanDownloadsOnceBeforeTheArtifactExists(t *testing.T) {
+	repo := daemonTestRepository(t)
+	archive := filepath.Join(repo.Root, "agent.tar")
+	if err := os.Remove(archive); err != nil {
+		t.Fatal(err)
+	}
+	boundary := newScannerBoundary(t, repo.PolicyRoot)
+	prepared, result := Prepare(t.Context(), repo, boundary)
+	if prepared == nil || len(result.Findings) != 0 {
+		t.Fatalf("prepare = %+v", result)
+	}
+	workspace := prepared.runtime.root
+	if err := os.WriteFile(archive, []byte("built target image"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result = prepared.Scan(t.Context())
+	result.Findings = append(result.Findings, prepared.Close()...)
+	if len(result.Findings) != 0 || !slices.Equal(result.ScannedTargets, []string{"agent"}) {
+		t.Fatalf("prepared scan = %+v", result)
+	}
+	downloads := 0
+	for _, command := range boundary.commands {
+		if command.Name == governedDockerCommandPrefix+"database-download-start" {
+			downloads++
+		}
+	}
+	if downloads != 1 {
+		t.Fatalf("downloaded database %d times", downloads)
+	}
+	if _, err := os.Stat(workspace); !os.IsNotExist(err) {
+		t.Fatalf("scanner workspace survived cleanup: %v", err)
+	}
+}
+
+func TestDatabaseDownloadFailureCleansUpBeforeScanning(t *testing.T) {
+	repo := daemonTestRepository(t)
+	boundary := newScannerBoundary(t, repo.PolicyRoot)
+	boundary.databaseError = context.DeadlineExceeded
+	prepared, result := Prepare(t.Context(), repo, boundary)
+	if prepared != nil || len(result.Findings) != 1 || result.Findings[0].Subject != "scanner:vulnerability-database" {
+		t.Fatalf("failed preparation = %+v", result)
+	}
+	for _, arguments := range boundary.containers {
+		if slices.Contains(arguments, "--download-db-only") {
+			cache, found := mountSource(arguments, "/cache")
+			if !found {
+				t.Fatal("database download omitted its cache")
+			}
+			if _, err := os.Stat(filepath.Dir(cache)); !os.IsNotExist(err) {
+				t.Fatalf("failed preparation retained workspace: %v", err)
+			}
+		}
+		if slices.Contains(arguments, "--input") {
+			t.Fatal("failed download proceeded to an artifact scan")
+		}
+	}
+}
+
+func TestPreparedScanRechecksExpiryAfterWaiting(t *testing.T) {
+	now := time.Now()
+	for _, databaseExpires := range []bool{false, true} {
+		synctest.Test(t, func(t *testing.T) {
+			time.Sleep(time.Until(now))
+			repo := daemonTestRepository(t)
+			boundary := newScannerBoundary(t, repo.PolicyRoot)
+			prepared, result := Prepare(t.Context(), repo, boundary)
+			if prepared == nil || len(result.Findings) != 0 {
+				t.Fatalf("prepare = %+v", result)
+			}
+			defer prepared.Close()
+			want := "scanner:scanner-policy"
+			if databaseExpires {
+				prepared.runtime.policy.ReassessBy = time.Now().Add(48 * time.Hour)
+				want = "scanner:vulnerability-database"
+			}
+			time.Sleep(25 * time.Hour)
+			commands := len(boundary.commands)
+			result = prepared.Scan(t.Context())
+			if len(result.Findings) != 1 || result.Findings[0].Subject != want || len(result.ScannedTargets) != 0 || len(boundary.commands) != commands {
+				t.Fatalf("expired preparation ran scans: %+v", result)
+			}
+		})
+	}
+}
 
 func (boundary *scannerBoundary) dockerEndpoint() string {
 	if boundary.endpoint != "" {

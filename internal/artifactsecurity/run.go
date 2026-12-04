@@ -48,37 +48,72 @@ type producerManifest struct {
 }
 
 func Run(ctx context.Context, repo repository.Repository, commandRunner runner.Runner) (result Result) {
-	targets := repo.Config.SupplyChain.ArtifactSecurity.Targets
-	if len(targets) == 0 {
-		return Result{}
+	prepared, result := Prepare(ctx, repo, commandRunner)
+	if prepared == nil {
+		return result
+	}
+	defer func() { result.Findings = append(result.Findings, prepared.Close()...) }()
+	return prepared.Scan(ctx)
+}
+
+type PreparedScan struct {
+	repo     repository.Repository
+	runtime  *scannerRuntime
+	database databaseEvidence
+}
+
+func Prepare(ctx context.Context, repo repository.Repository, commandRunner runner.Runner) (*PreparedScan, Result) {
+	if len(repo.Config.SupplyChain.ArtifactSecurity.Targets) == 0 {
+		return nil, Result{}
 	}
 	configured, err := loadScannerPolicy(repo.Root, repo.PolicyRoot)
 	if err != nil {
-		return operationalResult(operationContext{}, "scanner-policy", err)
+		return nil, operationalResult(operationContext{}, "scanner-policy", err)
 	}
 	client := dockerClient{root: repo.Root, executor: commandRunner}
 	daemon, err := inspectDockerDaemon(ctx, client)
 	if err != nil {
-		return operationalResult(operationContext{daemon: daemon}, "docker-daemon", err)
+		return nil, operationalResult(operationContext{daemon: daemon}, "docker-daemon", err)
 	}
 	runtimeState, err := prepareScannerRuntime(ctx, repo, configured, client, daemon)
 	if err != nil {
-		return operationalResult(operationContext{daemon: daemon, user: daemon.scannerUser()}, "scanner-runtime", err)
+		return nil, operationalResult(operationContext{daemon: daemon, user: daemon.scannerUser()}, "scanner-runtime", err)
 	}
-	defer recordRuntimeCleanup(&result, runtimeState)
 	database, err := runtimeState.updateDatabase(ctx)
 	if err != nil {
-		return operationalResult(runtimeState.operationContext(), "vulnerability-database", err)
+		result := operationalResult(runtimeState.operationContext(), "vulnerability-database", err)
+		recordRuntimeCleanup(&result, runtimeState)
+		return nil, result
 	}
+	return &PreparedScan{repo: repo, runtime: runtimeState, database: database}, Result{}
+}
+
+func (prepared *PreparedScan) Scan(ctx context.Context) (result Result) {
+	runtimeState, repo, database := prepared.runtime, prepared.repo, prepared.database
+	now := time.Now().UTC()
+	if !runtimeState.policy.ReassessBy.After(now) {
+		return operationalResult(runtimeState.operationContext(), "scanner-policy", errors.New("scanner assessments expired before artifact verification"))
+	}
+	maximumAge := time.Duration(runtimeState.policy.DatabaseMaximumAgeHours) * time.Hour
+	if !timestampWithin(database.UpdatedAt, now.Add(-maximumAge), now.Add(5*time.Minute)) {
+		return operationalResult(runtimeState.operationContext(), "vulnerability-database", errors.New("prepared Trivy database expired before artifact verification"))
+	}
+	daemon := runtimeState.daemon
 	result.Notes = append(result.Notes, fmt.Sprintf("artifact security Docker daemon: %s (%s), scanner user %s", daemon.endpoint, daemon.mode(), runtimeState.user))
 	if scannerErr := scanScannerRuntime(ctx, repo, runtimeState, database, &result); scannerErr != nil {
 		result.Findings = append(result.Findings, artifactOperationalFinding(runtimeState.operationContext(), "code-polishy-scanner", "self-scan", scannerErr))
 		return result
 	}
 
-	scanConfiguredTargets(ctx, repo, runtimeState, database, targets, &result)
+	scanConfiguredTargets(ctx, repo, runtimeState, database, repo.Config.SupplyChain.ArtifactSecurity.Targets, &result)
 	recordDatabaseImmutability(runtimeState, database, &result)
 	return result
+}
+
+func (prepared *PreparedScan) Close() []policy.Finding {
+	result := Result{}
+	recordRuntimeCleanup(&result, prepared.runtime)
+	return result.Findings
 }
 
 func recordRuntimeCleanup(result *Result, state *scannerRuntime) {

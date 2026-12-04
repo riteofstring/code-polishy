@@ -93,6 +93,17 @@ for that identity, the gate executes every phase. Once an exact run directory
 exists, missing or invalid report evidence is an integrity failure and cannot
 be reclassified as absence.
 
+Artifact-security execution has an early preparation boundary and a post-build
+scan boundary. The gate plan places daemon selection, scanner preparation and
+database acquisition before ordinary suites, while the artifact owner retains
+the private runtime and database until scanning or early exit. Keeping the same
+runtime avoids a second network dependency after tests. Cleanup remains a planned
+command on every exit, and expiry is rechecked after the intervening work. The
+standalone artifact command uses those same phases without intervening tests.
+Gate-specific recovery belongs to the engine because only it knows the original
+base and failed-run receipts; standalone scanner diagnostics retain their own
+command scope.
+
 Some scanners use a nonzero exit to report findings rather than an operational
 failure. The gate records such an attempt as report-bearing only when the
 planned command declares a recognized protocol and its protocol-specific parser

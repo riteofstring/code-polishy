@@ -356,7 +356,7 @@ func TestRunPublishesEvidenceThroughTheScannerBoundary(t *testing.T) {
 	if len(result.Findings) != 0 || len(result.Notes) != 5 || !strings.Contains(result.Notes[0], "unix:///var/run/docker.sock (rootful)") || !slices.Equal(result.ScannedTargets, []string{"agent", "image", "producer"}) {
 		t.Fatalf("artifact security result = %+v", result)
 	}
-	planned := PlannedCommands(repo)
+	planned := append(PreparationCommands(repo), ScanCommands(repo)...)
 	if len(boundary.commands) != len(planned) {
 		t.Fatalf("artifact security ran %d commands, planned %d", len(boundary.commands), len(planned))
 	}
@@ -505,7 +505,7 @@ func TestPlannedArtifactAuthorizationIsExactAtTheSecurityBoundary(t *testing.T) 
 			Argv: []string{"build-artifact"}, Cwd: "build", Environment: []string{"MODE"}, TimeoutSeconds: 60,
 		}},
 	}}}}}
-	plans := PlannedCommands(repo)
+	plans := append(PreparationCommands(repo), ScanCommands(repo)...)
 	if len(plans) == 0 {
 		t.Fatal("artifact process plan is empty")
 	}
