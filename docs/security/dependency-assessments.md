@@ -10,7 +10,9 @@ rechecked on 2026-11-29 UTC.
 Go HTTP/1 server body-limit applicability reviewed on 2026-11-16 UTC.
 Fast-uri service boundaries and current advisories rechecked on 2026-11-20 UTC;
 the completed Go toolchain early-admission exception was removed that day.
-Assessment owner: Codex, except the minimatch assessments, which Claude owns.
+Cross-spawn Windows command handling and minimatch literal escaping reviewed
+on 2026-12-05 UTC.
+Assessment owner: Codex, except the minimatch globparts assessments, which Claude owns.
 
 The vulnerability assessments cover `go.mod`, `tools/javascript/pnpm-lock.yaml`
 and `providers/javascript/pnpm-lock.yaml`, at the exact versions recorded in
@@ -187,6 +189,89 @@ or direct-pin changes. Frozen installation keeps lifecycle execution disabled.
 Official provenance and age reduce admission uncertainty without proving the
 absence of upstream compromise or regressions. Ordinary analyzer and provider
 contracts remain the compatibility evidence.
+
+## Cross-spawn Windows command handling
+
+Both JavaScript locks resolve `cross-spawn` 7.0.6 through ESLint 9.39.5.
+The resolved package sources expose three related Windows advisories:
+
+- [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+  CVE-2026-137199: batch-file arguments are parsed twice by `cmd.exe`, while
+  escaping does not cover all batch commands and expansion forms.
+- [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh),
+  CVE-2026-137198: backslashes before quotes can change argument boundaries
+  when a command runs through `cmd.exe`.
+- [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f),
+  CVE-2026-137197: non-plain command names or a child `PATHEXT` can bypass
+  batch-file detection and permit command injection.
+
+Each requires a call to cross-spawn with attacker-controlled command arguments
+and the affected Windows command-shell path. Windows is a supported host;
+the absent prerequisite is the call, not the operating system.
+
+Inspection of both exact installed graphs finds ESLint as cross-spawn's only
+consumer. ESLint's `bin/eslint.js` calls it for `--init` and `--mcp`;
+`lib/cli.js` calls it for `--inspect-config`; `lib/shared/runtime-info.js`
+calls it for CLI environment reporting and is imported only by `lib/cli.js`.
+The package's `lib/api.js` entrypoint imports none of these CLI modules.
+The [native runner](../../tools/javascript/runner.mjs) imports that API and
+calls `Linter.verify` with repository source and policy-owned configuration.
+The provider's [analysis](../../providers/javascript/analysis.mjs) and
+[metrics](../../providers/javascript/metrics.mjs) use the same Linter API;
+metrics also imports fixed built-in rules through `eslint/use-at-your-own-risk`.
+Neither path invokes ESLint's CLI, configuration initializer, inspector, MCP
+server or environment reporter. Repository filenames and contents are lint
+inputs, not spawn arguments. Target ESLint configuration is not loaded and
+inline configuration is disabled, so repository input cannot select those
+CLI operations. No other project or resolved dependency source imports
+cross-spawn. This establishes `not-affected` for both exact lockfile scopes,
+including Windows, with a critical severity ceiling for the shared assessment.
+
+The [npm registry](https://registry.npmjs.org/cross-spawn) dates the first
+release fixing all three advisories, 7.1.1, to
+2026-11-28T23:09:49.985Z; the alternate 6.0.8 was published the same day.
+Neither is aged. The 7.1.0 fix is itself affected by the third advisory.
+Retain 7.0.6 because admitting fresh process-launch code removes no reachable
+exposure here. Evaluate the compatible 7.1.1 update after
+2026-12-28T23:09:49.985Z. These assessments expire earlier, on 2026-12-11,
+and require a new source and advisory review before any renewal. Reassess
+immediately if ESLint CLI execution, subprocess consumers, input authority,
+dependency versions or advisory prerequisites change. Remove the assessments
+when the affected resolution leaves either lock. Owner: Codex; reviewed
+2026-12-05; expires 2026-12-11.
+
+## Minimatch literal escaping
+
+[GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+CVE-2026-140006, concerns `minimatch.escape()` output that does not preserve
+literal matching for leading `!` or `#`, backslash/brace combinations, and
+some escaping options. Exposure requires passing attacker-controlled text to
+that escaping API, then treating its result as a literal glob for filtering
+or an authorization decision. Ordinary matching alone does not establish
+this prerequisite.
+
+The affected resolved versions are 10.2.5 in the native tools lock and 10.2.6
+in the provider lock. In both exact installed graphs their sole consumer is
+`@typescript-eslint/typescript-estree` 8.64.0. Its
+`dist/useProgramFromProjectService.js` imports minimatch and calls only
+`minimatch(filePath, pattern, { dot: true })` for `allowDefaultProject`;
+it never calls `escape`. The matching implementation constructs `Minimatch`
+and does not invoke the exported literal-escaping API. Neither Code Polishy
+parser configuration enables `projectService` or `allowDefaultProject`.
+Other ESLint consumers resolve minimatch 3.1.5, outside this advisory's
+affected range. Repository filenames and source therefore cannot reach
+the affected escaping operation through either enabled analyzer.
+
+The [npm registry](https://registry.npmjs.org/minimatch) dates fixed 11.0.8
+to 2026-11-11T09:50:19.549Z; it reaches 30 days on
+2026-12-11T09:50:19.549Z. The direct consumer requires `^10.2.2`, so forcing
+that fresh major would add admission and compatibility risk without removing
+reachable exposure. Retain the aged versions and evaluate a supported fixed
+resolution by assessment expiry, including any compatible upstream backport.
+Reassess immediately if callers start using `escape`, parser options or input
+authority change, or upstream changes the advisory. Remove each assessment
+when its affected resolution leaves the lock. Owner: Codex; reviewed
+2026-12-05; expires 2026-12-11.
 
 ## Minimatch globparts amplification
 
