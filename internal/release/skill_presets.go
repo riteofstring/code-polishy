@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 
+	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/strictjson"
 )
 
@@ -23,9 +24,10 @@ type SkillPresetCatalog struct {
 }
 
 type SkillPreset struct {
-	Name         string        `json:"name"`
-	DefaultSkill string        `json:"defaultSkill"`
-	Lock         SkillPackLock `json:"lock"`
+	Name          string              `json:"name"`
+	DefaultSkill  string              `json:"defaultSkill"`
+	Lock          SkillPackLock       `json:"lock"`
+	StarterConfig policy.SkillsPolicy `json:"starterConfig"`
 }
 
 func ParseSkillPresetCatalog(data []byte) (SkillPresetCatalog, error) {
@@ -41,28 +43,52 @@ func ParseSkillPresetCatalog(data []byte) (SkillPresetCatalog, error) {
 	}
 	seen := map[string]bool{}
 	for index := range catalog.Presets {
-		preset := &catalog.Presets[index]
-		if !skillIdentifierPattern.MatchString(preset.Name) {
-			return SkillPresetCatalog{}, fmt.Errorf("%s preset name %q must be a lowercase identifier", SkillPresetPath, preset.Name)
+		if err := validateSkillPreset(&catalog.Presets[index], seen); err != nil {
+			return SkillPresetCatalog{}, err
 		}
-		if seen[preset.Name] {
-			return SkillPresetCatalog{}, fmt.Errorf("%s declares duplicate preset %q", SkillPresetPath, preset.Name)
-		}
-		seen[preset.Name] = true
-		if err := ValidateSkillPackLock(preset.Lock); err != nil {
-			return SkillPresetCatalog{}, fmt.Errorf("%s preset %q: %w", SkillPresetPath, preset.Name, err)
-		}
-		if preset.Lock.Name != preset.Name {
-			return SkillPresetCatalog{}, fmt.Errorf("%s preset %q lock name %q must match preset name", SkillPresetPath, preset.Name, preset.Lock.Name)
-		}
-		preset.Lock = CanonicalizeSkillPacks([]SkillPackLock{preset.Lock})[0]
-		if !slices.ContainsFunc(preset.Lock.Skills, func(skill SkillDescriptor) bool {
-			return skill.ID == preset.DefaultSkill
-		}) {
-			return SkillPresetCatalog{}, fmt.Errorf("%s preset %q defaultSkill %q is not declared in its lock skills", SkillPresetPath, preset.Name, preset.DefaultSkill)
-		}
+		seen[catalog.Presets[index].Name] = true
 	}
 	return catalog, nil
+}
+
+func validateSkillPreset(preset *SkillPreset, seen map[string]bool) error {
+	if !skillIdentifierPattern.MatchString(preset.Name) {
+		return fmt.Errorf("%s preset name %q must be a lowercase identifier", SkillPresetPath, preset.Name)
+	}
+	if seen[preset.Name] {
+		return fmt.Errorf("%s declares duplicate preset %q", SkillPresetPath, preset.Name)
+	}
+	if err := ValidateSkillPackLock(preset.Lock); err != nil {
+		return fmt.Errorf("%s preset %q: %w", SkillPresetPath, preset.Name, err)
+	}
+	if preset.Lock.Name != preset.Name {
+		return fmt.Errorf("%s preset %q lock name %q must match preset name", SkillPresetPath, preset.Name, preset.Lock.Name)
+	}
+	preset.Lock = CanonicalizeSkillPacks([]SkillPackLock{preset.Lock})[0]
+	if !slices.ContainsFunc(preset.Lock.Skills, func(skill SkillDescriptor) bool {
+		return skill.ID == preset.DefaultSkill
+	}) {
+		return fmt.Errorf("%s preset %q defaultSkill %q is not declared in its lock skills", SkillPresetPath, preset.Name, preset.DefaultSkill)
+	}
+	return validateSkillPresetStarterConfig(*preset)
+}
+
+func validateSkillPresetStarterConfig(preset SkillPreset) error {
+	if len(preset.StarterConfig.Packs) != 1 || preset.StarterConfig.Packs[0].Name != preset.Name {
+		return fmt.Errorf("%s preset %q starterConfig.packs must declare only %q", SkillPresetPath, preset.Name, preset.Name)
+	}
+	if preset.StarterConfig.Default == nil || preset.StarterConfig.Default.Pack != preset.Name || preset.StarterConfig.Default.Skill != preset.DefaultSkill {
+		return fmt.Errorf("%s preset %q starterConfig.default must target %s/%s", SkillPresetPath, preset.Name, preset.Name, preset.DefaultSkill)
+	}
+	if len(preset.StarterConfig.Rules) != 0 {
+		return fmt.Errorf("%s preset %q starterConfig.rules must be empty", SkillPresetPath, preset.Name)
+	}
+	if approval := preset.StarterConfig.Packs[0].Approval; approval != nil {
+		if approval.ApprovedBy == "" || approval.Version != preset.Lock.Version {
+			return fmt.Errorf("%s preset %q starterConfig approval must match lock version %s", SkillPresetPath, preset.Name, preset.Lock.Version)
+		}
+	}
+	return nil
 }
 
 func ReadAuthenticatedSkillPresets(repoRoot, policyRoot string) (SkillPresetCatalog, error) {

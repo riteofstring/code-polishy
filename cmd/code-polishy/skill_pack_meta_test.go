@@ -118,6 +118,11 @@ func TestUpgradePlanSkillPresetAdvisoryReportsUpdatedPresetOnly(t *testing.T) {
         "skills": [
           {"id": "supervise", "canInvokeSiblingSkills": true, "supportsRoutingControl": true, "directInvocation": "supervise"}
         ]
+      },
+      "starterConfig": {
+        "packs": [{"name": "riteofstring-skills", "approval": {"approvedBy": "<owner>", "version": "1.3.0"}}],
+        "default": {"pack": "riteofstring-skills", "skill": "supervise"},
+        "rules": []
       }
     }
   ]

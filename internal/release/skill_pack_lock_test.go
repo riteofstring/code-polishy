@@ -32,6 +32,22 @@ const fixtureSkillPresets = `{
             "directInvocation": "supervise"
           }
         ]
+      },
+      "starterConfig": {
+        "packs": [
+          {
+            "name": "riteofstring-skills",
+            "approval": {
+              "approvedBy": "<owner>",
+              "version": "1.0.0"
+            }
+          }
+        ],
+        "default": {
+          "pack": "riteofstring-skills",
+          "skill": "supervise"
+        },
+        "rules": []
       }
     }
   ]
@@ -150,6 +166,9 @@ func TestSkillPresetsAuthenticatedAgainstReleaseIdentity(t *testing.T) {
 	preset, err := FindSkillPreset(catalog, "riteofstring-skills")
 	if err != nil || preset.DefaultSkill != "supervise" {
 		t.Fatalf("FindSkillPreset = %+v, err=%v", preset, err)
+	}
+	if len(preset.StarterConfig.Packs) != 1 || preset.StarterConfig.Packs[0].Approval == nil || preset.StarterConfig.Packs[0].Approval.Version != "1.0.0" || preset.StarterConfig.Default == nil || preset.StarterConfig.Default.Skill != "supervise" {
+		t.Fatalf("unexpected starterConfig: %+v", preset.StarterConfig)
 	}
 
 	uninstalled := t.TempDir()
