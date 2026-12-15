@@ -44,6 +44,7 @@ func installedRelease(t *testing.T, files, links map[string]string) (string, Man
 		files["tools/javascript_bundle_inventory.txt"] = "fixture@1.0.0\tMIT\n"
 	}
 	files["tools/astroid-version.txt"] = "4.1.2\n"
+	files[SkillPresetPath] = fixtureSkillPresets
 	files["internal/rustfacts/pyproject.toml"] = "[project]\ndependencies=['tree-sitter==0.26.0','tree-sitter-rust==0.24.2']\n"
 	files[".tools/python/fixture/lib/python3.12/site-packages/tree_sitter-0.26.0.dist-info/METADATA"] = "Metadata-Version: 2.4\nName: tree-sitter\nVersion: 0.26.0\nLicense-Expression: MIT\n\n"
 	files[".tools/python/fixture/lib/python3.12/site-packages/tree_sitter_rust-0.24.2.dist-info/METADATA"] = "Metadata-Version: 2.4\nName: tree-sitter-rust\nVersion: 0.24.2\nLicense-Expression: MIT\n\n"
@@ -82,6 +83,7 @@ func installedRelease(t *testing.T, files, links map[string]string) (string, Man
 		},
 		ContentDigest: EntriesDigest(entries), EntryCount: len(entries), Entries: entries,
 		CapabilityCatalogSHA256: capabilityContentSHA256([]byte(files[CapabilityCatalogPath])),
+		SkillPresetSHA256:       capabilityContentSHA256([]byte(files[SkillPresetPath])),
 	}
 	manifest.ReleaseDigest = manifest.Identity()
 	if err := os.WriteFile(filepath.Join(directory, ManifestFilename), render(t, manifest), 0o644); err != nil {

@@ -20,6 +20,7 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/packSelection" }
     },
+    "skills": { "$ref": "#/$defs/skills" },
     "modules": {
       "type": "array",
       "minItems": 1,
@@ -1097,6 +1098,80 @@
         "shape": { "const": "module-object-call/v1" },
         "argument": { "type": "string", "minLength": 1, "maxLength": 65536 },
         "sourceSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packs"],
+      "properties": {
+        "packs": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/skillPackSelection" }
+        },
+        "default": { "$ref": "#/$defs/skillDefault" },
+        "rules": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/skillRule" }
+        }
+      }
+    },
+    "skillPackSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "approval": { "$ref": "#/$defs/skillPackApproval" }
+      }
+    },
+    "skillPackApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approvedBy", "version"],
+      "properties": {
+        "approvedBy": { "$ref": "#/$defs/nonemptyString", "maxLength": 256 },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "skillPhase": {
+      "type": "string",
+      "enum": ["intake", "work", "verify"]
+    },
+    "skillDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack", "skill"],
+      "properties": {
+        "pack": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "skill": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "phase": { "$ref": "#/$defs/skillPhase" }
+      }
+    },
+    "skillRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "pack", "skill", "when"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "pack": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "skill": { "$ref": "#/$defs/identifier", "maxLength": 128 },
+        "phase": { "$ref": "#/$defs/skillPhase" },
+        "supersedesDefault": { "type": "boolean" },
+        "when": { "$ref": "#/$defs/skillRuleWhen" }
+      }
+    },
+    "skillRuleWhen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modules": { "$ref": "#/$defs/nonemptyIdentifierArray" },
+        "paths": { "$ref": "#/$defs/nonemptyPaths" }
       }
     }
   }

@@ -265,7 +265,8 @@ func gateRunIdentity(engine *Engine, gate gaterun.GateKind, requestedBase, exact
 	configuration, err := json.Marshal(struct {
 		Configuration policy.Config
 		Scanner       *release.SignedScanner
-	}{engine.Repository.Config, lock.Scanner})
+		SkillPacks    []release.SkillPackLock
+	}{engine.Repository.Config, lock.Scanner, lock.SkillPacks})
 	if err != nil {
 		return gaterun.Identity{}, fmt.Errorf("encode loaded policy configuration: %w", err)
 	}

@@ -18,6 +18,7 @@ type capabilityManifestIdentity struct {
 	Features                []string `json:"features"`
 	Tools                   Tools    `json:"tools"`
 	CapabilityCatalogSHA256 string   `json:"capabilityCatalogSha256"`
+	SkillPresetSHA256       string   `json:"skillPresetSha256,omitempty"`
 }
 
 func newCapabilityCatalogProof(locked Lock, manifest Manifest, data []byte) *capabilityCatalogProof {
@@ -27,6 +28,7 @@ func newCapabilityCatalogProof(locked Lock, manifest Manifest, data []byte) *cap
 			Version: manifest.ManifestVersion, ReleaseVersion: manifest.CodePolishyVersion,
 			SourceRevision: manifest.SourceRevision, Features: append([]string{}, manifest.Features...),
 			Tools: manifest.Tools, CapabilityCatalogSHA256: manifest.CapabilityCatalogSHA256,
+			SkillPresetSHA256: manifest.SkillPresetSHA256,
 		},
 	}
 }
@@ -43,6 +45,7 @@ func authenticateCapabilityProof(proof *capabilityCatalogProof, expected Lock) (
 		ManifestVersion: identity.Version, CodePolishyVersion: identity.ReleaseVersion,
 		SourceRevision: identity.SourceRevision, Features: identity.Features, Tools: identity.Tools,
 		CapabilityCatalogSHA256: identity.CapabilityCatalogSHA256,
+		SkillPresetSHA256:       identity.SkillPresetSHA256,
 	}
 	if identity.Version < 6 || identity.Version > ManifestVersion || identity.ReleaseVersion != expected.CodePolishyVersion || manifest.Identity() != expected.ReleaseDigest {
 		return AuthenticatedCapabilityCatalog{}, fmt.Errorf("capability evidence does not authenticate its release identity")
@@ -62,8 +65,8 @@ func authenticateCapabilityProof(proof *capabilityCatalogProof, expected Lock) (
 }
 
 func validateCapabilityProofIdentity(manifest Manifest, expected Lock) error {
-	if manifest.ManifestVersion < 7 && (manifest.Tools.Rust != "" || manifest.Tools.Nextest != "") || manifest.ManifestVersion < 8 && manifest.Tools.Deadcode != "" {
-		return fmt.Errorf("capability evidence records tools absent from its historical manifest schema")
+	if hasDisallowedHistoricalProofFields(manifest) {
+		return fmt.Errorf("capability evidence records fields absent from its historical manifest schema")
 	}
 	if !revisionPattern.MatchString(manifest.SourceRevision) {
 		return fmt.Errorf("capability evidence records an invalid source revision")
@@ -80,4 +83,14 @@ func validateCapabilityProofIdentity(manifest Manifest, expected Lock) error {
 		}
 	}
 	return nil
+}
+
+func hasDisallowedHistoricalProofFields(manifest Manifest) bool {
+	if manifest.ManifestVersion < 7 && (manifest.Tools.Rust != "" || manifest.Tools.Nextest != "") {
+		return true
+	}
+	if manifest.ManifestVersion < 8 && manifest.Tools.Deadcode != "" {
+		return true
+	}
+	return manifest.ManifestVersion < 9 && manifest.SkillPresetSHA256 != ""
 }

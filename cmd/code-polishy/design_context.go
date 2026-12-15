@@ -103,9 +103,30 @@ func printRepositoryContext(output io.Writer, context *engine.RepositoryContext)
 			fmt.Fprintf(output, "  SELECTED BY: %s %s\n", reason.Kind, reason.Value)
 		}
 	}
-	if len(context.DesignDocuments)+len(context.Handoffs) == 0 {
+	skillCount := printSelectedSkills(output, context.Skills)
+	if len(context.DesignDocuments)+len(context.Handoffs)+skillCount == 0 {
 		fmt.Fprintln(output, "CONTEXT: no current documents or operational handoffs match this selection")
 	}
+}
+
+func printSelectedSkills(output io.Writer, skills *engine.RepositorySkillsContext) int {
+	if skills == nil {
+		return 0
+	}
+	for _, selected := range skills.Selected {
+		fmt.Fprintf(output, "SKILL %s/%s (%s, phase=%s, routing=%s): %s\n", selected.Pack, selected.Skill, selected.Version, selected.Phase, selected.Routing, selected.Invocation)
+		fmt.Fprintf(output, "  ENTRYPOINT: %s\n", selected.EntrypointPath)
+		for _, script := range selected.ScriptPaths {
+			fmt.Fprintf(output, "  SCRIPT: %s\n", script)
+		}
+		for _, reason := range selected.MatchReasons {
+			fmt.Fprintf(output, "  SELECTED BY: %s %s\n", reason.Kind, reason.Value)
+		}
+	}
+	if len(skills.Selected) > 0 && skills.PolicyNote != "" {
+		fmt.Fprintf(output, "SKILL POLICY: %s\n", skills.PolicyNote)
+	}
+	return len(skills.Selected)
 }
 
 func isDesignContextModuleOption(argument string) bool {

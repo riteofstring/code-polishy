@@ -167,6 +167,7 @@ func prepareUpgradePlan(invocation invocation, options upgradePlanOptions) (upgr
 		return upgradePlanningResult{}, err
 	}
 	incoming.Scanner = outgoing.Scanner
+	incoming.SkillPacks = release.CanonicalizeSkillPacks(outgoing.SkillPacks)
 	if bytes.Equal(release.RenderLock(outgoing), release.RenderLock(incoming)) {
 		return upgradePlanningResult{}, errors.New("the upgrade candidate resolves to the repository's current release")
 	}

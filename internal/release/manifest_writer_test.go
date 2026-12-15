@@ -40,6 +40,7 @@ func writableReleaseStage(t *testing.T) string {
 	root := t.TempDir()
 	files := map[string]string{
 		CapabilityCatalogPath:     fixtureCapabilityCatalog,
+		SkillPresetPath:           fixtureSkillPresets,
 		"docs/agent-workflows.md": "# Agent workflows\n",
 		"VERSION":                 "9.9.9\n", "scripts/go_version.txt": "1.26.6\n",
 		"tools/govulncheck-version.txt": "v1.3.0\n", "tools/node-version.txt": "24.18.0\n",

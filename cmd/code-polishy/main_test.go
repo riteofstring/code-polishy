@@ -675,8 +675,11 @@ func installedRelease(t *testing.T, revision string) string {
 	catalogDigest := sha256.Sum256([]byte(catalog))
 	workflow := "# Agent workflows\n"
 	workflowDigest := sha256.Sum256([]byte(workflow))
+	presets := `{"presetVersion":1,"presets":[]}` + "\n"
+	presetsDigest := sha256.Sum256([]byte(presets))
 	writeBehaviorReviewCLIFile(t, directory, release.CapabilityCatalogPath, catalog)
 	writeBehaviorReviewCLIFile(t, directory, "docs/agent-workflows.md", workflow)
+	writeBehaviorReviewCLIFile(t, directory, release.SkillPresetPath, presets)
 	manifest := release.Manifest{
 		ManifestVersion: release.ManifestVersion, CodePolishyVersion: "9.9.9",
 		SourceRevision: revision, Host: host,
@@ -687,10 +690,12 @@ func installedRelease(t *testing.T, revision string) string {
 			Ty: "0.0.65", Vulture: "2.16", Rust: "1.97.1", Nextest: "0.9.138",
 		},
 		CapabilityCatalogSHA256: hex.EncodeToString(catalogDigest[:]),
+		SkillPresetSHA256:       hex.EncodeToString(presetsDigest[:]),
 		Entries: []release.Entry{
 			{Path: release.BinaryPath, SHA256: hex.EncodeToString(content[:])},
 			{Path: "docs/agent-workflows.md", SHA256: hex.EncodeToString(workflowDigest[:])},
 			{Path: release.CapabilityCatalogPath, SHA256: hex.EncodeToString(catalogDigest[:])},
+			{Path: release.SkillPresetPath, SHA256: hex.EncodeToString(presetsDigest[:])},
 		},
 	}
 	manifest.EntryCount = len(manifest.Entries)

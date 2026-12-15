@@ -12,12 +12,18 @@ Read the conditional procedures only when their stated trigger applies.
    need no task session or tests. Answer capability, footprint,
    and quality-trend questions with `capabilities --query "QUERY"`,
    `size [--base MERGE_TARGET]`, and `trends [--since DATE] [--branch NAME]`.
-2. Retain the applicable workflow and design context while
-   release, policy, scope, mappings and relevant documents remain unchanged.
-   Retrieve missing scoped rationale and handoffs with
-   `./code-polishyw design-context --files PATH...` or repeated `--module NAME`.
-   Use repeatable `--new-path PATH` for intentional creation, alone or with
-   `--files`; do not create placeholders or select the repository to obtain context.
+2. Retain the applicable workflow, design context, and selected skills while
+   release, policy, scope, mappings, locked skill pins, and relevant documents
+   remain unchanged. Retrieve missing scoped rationale, handoffs, and skills
+   with `./code-polishyw design-context --files PATH...` or repeated
+   `--module NAME`. Use repeatable `--new-path PATH` for intentional creation,
+   alone or with `--files`; do not create placeholders or select the repository
+   to obtain context. When `design-context` returns selected skills, read each
+   verified `entrypointPath` directly, apply `invocation` as its mode/argument
+   directive, run only returned `scriptPaths`, and never invoke ambient skills
+   by bare name. An agent already executing a selected skill—or acting as a
+   delegated child or checker spawned by one—must not re-enter or restart
+   selected skills.
 3. Record `git rev-parse HEAD` once when a task base is needed for changed-scope
    verification. HEAD does not certify a clean candidate; existing dirty changes
    remain visible. Read selected rationale and handoffs, refreshing only context
@@ -108,17 +114,18 @@ compatibility ranges, and pair them with compatible exact development-group
 pins and frozen locks. Build requirements and tool inputs remain exact.
 Treat changes to compatibility metadata as package API changes.
 
-| Trigger                                                                  | Topic and procedure                                                                                                                                                                                                         |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dependency change or advisory investigation (`--situation dependencies`) | `supply-chain`: [dependency updates](policies/supply-chain.md#dependency-updates) and [security decisions](policies/supply-chain.md#dependency-security-decisions)                                                          |
-| Adoption or upgrade (`--situation adoption` or `upgrade`)                | `ai-adoption`: [bootstrap](ai-adoption.md#bootstrap-a-clean-policy-base) and [upgrades](ai-adoption.md#upgrades)                                                                                                            |
-| Release preparation (`--situation release`)                              | `release-checklist`: [release procedure](release-checklist.md)                                                                                                                                                              |
-| Requested agent or architecture review                                   | `agent-reviews`: [review boundaries](agent-reviews.md); `architecture`: [architecture review](policies/architecture.md#architecture-review-workflow)                                                                        |
-| Requested bug review                                                     | `bug-review`: [systematic bug investigation](bug-review.md)                                                                                                                                                                 |
-| Selected reliability reminder                                            | `end-to-end-reliability`: [decision questions](policies/end-to-end-reliability.md)                                                                                                                                          |
-| Matching repository operational handoff                                  | `operational-handoffs`: [context selection and authority](operational-handoffs.md)                                                                                                                                          |
-| Genuine checkpoint, gate retry, or evidence transfer                     | `verification`: [checkpoints](policies/verification.md#verification-checkpoints), [receipts](policies/verification.md#reusable-test-evidence), and [retry rules](policies/verification.md#gate-reuse-and-failed-run-resume) |
-| Requested isolation or unattended work                                   | `task-sessions`: [scope and lifecycle](task-sessions.md)                                                                                                                                                                    |
+| Trigger                                                                  | Topic and procedure                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependency change or advisory investigation (`--situation dependencies`) | `supply-chain`: [dependency updates](policies/supply-chain.md#dependency-updates) and [security decisions](policies/supply-chain.md#dependency-security-decisions)                                                                                                                                    |
+| Adding or upgrading a pinned skill pack                                  | `skill-packs-design`: run `skill-pack inspect --output-dir DIR`, complete a two-agent malicious code and instruction audit (primary agent + independent second agent) unless the owner explicitly waives it, present both summaries, then record `skills.packs[].approval` and run `skill-pack setup` |
+| Adoption or upgrade (`--situation adoption` or `upgrade`)                | `ai-adoption`: [bootstrap](ai-adoption.md#bootstrap-a-clean-policy-base) and [upgrades](ai-adoption.md#upgrades)                                                                                                                                                                                      |
+| Release preparation (`--situation release`)                              | `release-checklist`: [release procedure](release-checklist.md)                                                                                                                                                                                                                                        |
+| Requested agent or architecture review                                   | `agent-reviews`: [review boundaries](agent-reviews.md); `architecture`: [architecture review](policies/architecture.md#architecture-review-workflow)                                                                                                                                                  |
+| Requested bug review                                                     | `bug-review`: [systematic bug investigation](bug-review.md)                                                                                                                                                                                                                                           |
+| Selected reliability reminder                                            | `end-to-end-reliability`: [decision questions](policies/end-to-end-reliability.md)                                                                                                                                                                                                                    |
+| Matching repository operational handoff                                  | `operational-handoffs`: [context selection and authority](operational-handoffs.md)                                                                                                                                                                                                                    |
+| Genuine checkpoint, gate retry, or evidence transfer                     | `verification`: [checkpoints](policies/verification.md#verification-checkpoints), [receipts](policies/verification.md#reusable-test-evidence), and [retry rules](policies/verification.md#gate-reuse-and-failed-run-resume)                                                                           |
+| Requested isolation or unattended work                                   | `task-sessions`: [scope and lifecycle](task-sessions.md)                                                                                                                                                                                                                                              |
 
 During upgrades, outgoing guidance governs until the exact verified incoming
 release atomically rewrites the lock. Only that incoming lock mutation is allowed

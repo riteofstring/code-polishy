@@ -27,7 +27,7 @@ const (
 	MaximumLockBytes = 32 << 10
 
 	LockVersion     = 2
-	ManifestVersion = 8
+	ManifestVersion = 9
 
 	releasesDirectory = "releases"
 )
@@ -70,6 +70,7 @@ type Lock struct {
 	ReleaseDigest      string           `json:"releaseDigest"`
 	Features           []string         `json:"features"`
 	Publication        *LockPublication `json:"publication,omitempty"`
+	SkillPacks         []SkillPackLock  `json:"skillPacks,omitempty"`
 }
 
 type LockPublication struct {
@@ -95,6 +96,7 @@ type Manifest struct {
 	ReleaseDigest           string   `json:"releaseDigest"`
 	ContentDigest           string   `json:"contentDigest"`
 	CapabilityCatalogSHA256 string   `json:"capabilityCatalogSha256,omitempty"`
+	SkillPresetSHA256       string   `json:"skillPresetSha256,omitempty"`
 	EntryCount              int      `json:"entryCount"`
 	Entries                 []Entry  `json:"entries"`
 }
@@ -170,6 +172,10 @@ func parseLock(data []byte, source string) (Lock, error) {
 	if err := validateLockPublication(lock); err != nil {
 		return Lock{}, fmt.Errorf("%s %w", source, err)
 	}
+	if err := ValidateSkillPacks(lock.SkillPacks); err != nil {
+		return Lock{}, fmt.Errorf("%s %w", source, err)
+	}
+	lock.SkillPacks = CanonicalizeSkillPacks(lock.SkillPacks)
 	return lock, nil
 }
 
@@ -235,8 +241,15 @@ func RenderLock(lock Lock) []byte {
 	if lock.Scanner != nil {
 		fmt.Fprintf(rendered, "  \"scanner\": %s,\n", jsonValue(lock.Scanner))
 	}
+	skillPacks := CanonicalizeSkillPacks(lock.SkillPacks)
 	if lock.Publication == nil {
-		fmt.Fprintf(rendered, "  \"features\": [%s]\n}\n", strings.Join(features, ", "))
+		if len(skillPacks) == 0 {
+			fmt.Fprintf(rendered, "  \"features\": [%s]\n}\n", strings.Join(features, ", "))
+			return []byte(rendered.String())
+		}
+		fmt.Fprintf(rendered, "  \"features\": [%s],\n", strings.Join(features, ", "))
+		renderSkillPacksField(rendered, skillPacks)
+		fmt.Fprint(rendered, "}\n")
 		return []byte(rendered.String())
 	}
 	fmt.Fprintf(rendered, "  \"features\": [%s],\n", strings.Join(features, ", "))
@@ -251,8 +264,19 @@ func RenderLock(lock Lock) []byte {
 		fmt.Fprintf(rendered, "        \"sha256\": %q,\n", archive.SHA256)
 		fmt.Fprintf(rendered, "        \"size\": %d\n      }%s\n", archive.Size, separator)
 	}
-	fmt.Fprint(rendered, "    ]\n  }\n}\n")
+	if len(skillPacks) == 0 {
+		fmt.Fprint(rendered, "    ]\n  }\n}\n")
+		return []byte(rendered.String())
+	}
+	fmt.Fprint(rendered, "    ]\n  },\n")
+	renderSkillPacksField(rendered, skillPacks)
+	fmt.Fprint(rendered, "}\n")
 	return []byte(rendered.String())
+}
+
+func renderSkillPacksField(rendered *strings.Builder, skillPacks []SkillPackLock) {
+	encoded, _ := json.MarshalIndent(skillPacks, "  ", "  ")
+	fmt.Fprintf(rendered, "  \"skillPacks\": %s\n", string(encoded))
 }
 
 func jsonValue(value any) string {
@@ -300,6 +324,9 @@ func (manifest Manifest) Identity() string {
 	fmt.Fprintf(identity, "sourceRevision=%s\n", manifest.SourceRevision)
 	if manifest.ManifestVersion >= 6 {
 		fmt.Fprintf(identity, "capabilityCatalogSha256=%s\n", manifest.CapabilityCatalogSHA256)
+	}
+	if manifest.ManifestVersion >= 9 {
+		fmt.Fprintf(identity, "skillPresetSha256=%s\n", manifest.SkillPresetSHA256)
 	}
 	for _, feature := range manifest.Features {
 		fmt.Fprintf(identity, "feature=%s\n", feature)
@@ -458,14 +485,24 @@ func validateManifestIdentity(manifest Manifest, source string) error {
 }
 
 func validateManifestCapabilityIdentity(manifest Manifest, source string) error {
-	if manifest.ManifestVersion >= 6 && !digestPattern.MatchString(manifest.CapabilityCatalogSHA256) {
-		return fmt.Errorf("%s records an unusable capability catalog digest", source)
+	if err := validateManifestVersionedDigest(manifest, source, 6, CapabilityCatalogPath, manifest.CapabilityCatalogSHA256, "capability catalog"); err != nil {
+		return err
 	}
-	if manifest.ManifestVersion < 6 && manifest.CapabilityCatalogSHA256 != "" {
-		return fmt.Errorf("%s records capability catalog metadata outside its manifest version", source)
+	return validateManifestVersionedDigest(manifest, source, 9, SkillPresetPath, manifest.SkillPresetSHA256, "skill preset")
+}
+
+func validateManifestVersionedDigest(manifest Manifest, source string, minVersion int, path, digest, label string) error {
+	if manifest.ManifestVersion < minVersion {
+		if digest != "" {
+			return fmt.Errorf("%s records %s metadata outside its manifest version", source, label)
+		}
+		return nil
 	}
-	if manifest.ManifestVersion >= 6 && !manifestRecordsCapabilityFile(manifest, CapabilityCatalogPath, manifest.CapabilityCatalogSHA256) {
-		return fmt.Errorf("%s capability catalog entry does not match the release identity", source)
+	if !digestPattern.MatchString(digest) {
+		return fmt.Errorf("%s records an unusable %s digest", source, label)
+	}
+	if !manifestRecordsCapabilityFile(manifest, path, digest) {
+		return fmt.Errorf("%s %s entry does not match the release identity", source, label)
 	}
 	return nil
 }

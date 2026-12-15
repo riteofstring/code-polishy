@@ -66,6 +66,7 @@ type Config struct {
 	Documentation       Documentation        `json:"documentation,omitempty"`
 	Generation          Generation           `json:"generation,omitempty"`
 	Packs               []PackSelection      `json:"packs,omitempty"`
+	Skills              *SkillsPolicy        `json:"skills,omitempty"`
 	Modules             []Module             `json:"modules"`
 	Verification        Verification         `json:"verification,omitempty"`
 	Checks              []Command            `json:"checks,omitempty"`

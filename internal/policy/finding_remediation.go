@@ -53,6 +53,7 @@ var findingRemediationRules = []struct {
 	{"policy.checkCoverage policy.builtInCapability", "Declare an applicable supported provider for each required module capability and correct its source coverage without disabling the locked baseline."},
 	{"policy.tool policy.command", "Restore the exact locked tool or declared command prerequisites identified by the diagnostic, then rerun the owning validation."},
 	{"policy.packCoverage policy.packManifest policy.packOperation policy.packProvider policy.packUnavailable", "Restore the exact authenticated pack declared by this repository and correct its manifest or capability coverage before retrying the affected operation."},
+	{"policy.skillPack", "Reconcile skills.packs[] approvals in .code-polishy.json with skillPacks[] in .code-polishy.lock.json, then run ./code-polishyw setup."},
 	{"policy.designDocumentation", "Correct the selected design mapping and restore a readable current rationale document describing the actual ownership and invariants."},
 	{"policy.operationalHandoff", "Correct the selected handoff declaration and restore its current contained repository-owned procedure before the associated operation."},
 	{"policy.generatedJavaScriptOwnership", "Map each generated JavaScript output to its actual contained source package and remove missing, stale, or overlapping owner declarations."},

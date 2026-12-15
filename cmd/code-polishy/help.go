@@ -45,6 +45,23 @@ var commandHelpPages = []commandHelpPage{
 		examples:    []string{"code-polishy capabilities", "code-polishy capabilities --query 'purchase behavior' --format json"},
 	},
 	{
+		name:    "skill-pack",
+		summary: "Inspect, lock, and set up pinned skill packs for this repository.",
+		syntax: []string{
+			"code-polishy skill-pack inspect (--url URL --sha256 DIGEST | --source PATH) [--output-dir DIR] [--format human|json]",
+			"code-polishy skill-pack lock (--url URL --sha256 DIGEST | --preset NAME)",
+			"code-polishy skill-pack setup [--offline]",
+		},
+		selectors: []string{
+			"inspect verifies an HTTPS .zip archive or local directory under hard size and file bounds without mutating locks or the private store.",
+			"lock writes the canonical skillPacks[] entry into .code-polishy.lock.json without publishing into the private store.",
+			"setup verifies owner approval in .code-polishy.json and installs or verifies every locked skill pack into the private store; exits 0 when skillPacks is empty.",
+		},
+		sideEffects: []string{"inspect writes only to an explicit new private --output-dir outside the repository and ambient skill directories. lock updates .code-polishy.lock.json atomically within 32 KiB. setup populates read-only trees under the private skill-packs store."},
+		exits:       []string{"0 operation succeeded", "2 invalid usage, missing approval, checksum/descriptor mismatch, or operational failure"},
+		examples:    []string{"code-polishy skill-pack inspect --url https://example.invalid/skills.zip --sha256 DIGEST --output-dir /tmp/audit", "code-polishy skill-pack lock --preset riteofstring-skills", "code-polishy skill-pack setup"},
+	},
+	{
 		name:    "version",
 		summary: "Print the running Code Polishy release version.",
 		syntax:  []string{"code-polishy version"},

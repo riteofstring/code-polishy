@@ -107,6 +107,7 @@ func applyDefaults(config *Config) {
 		defaultString(&config.PolicyModules.Overrides[index].Root, ".")
 		config.PolicyModules.Overrides[index].Root = pathpkg.Clean(config.PolicyModules.Overrides[index].Root)
 	}
+	skillDefaults(config.Skills)
 }
 
 func defaultInt(target *int, value int) {
@@ -185,37 +186,25 @@ func normalizeExclusiveResources(resources *[]string) {
 }
 
 func validate(config *Config) error {
-	if err := validateScope(config); err != nil {
-		return err
+	for _, step := range []func(*Config) error{
+		validateScope,
+		validateModules,
+		func(c *Config) error { return validatePacks(c.Packs) },
+		validateSkills,
+		validateDocumentation,
+		validateChecks,
+		validateTests,
+		validateVerification,
+		validatePortability,
+		func(c *Config) error { return validateSupplyChain(c.SupplyChain) },
+		func(c *Config) error { return validatePolicyModules(c.PolicyModules) },
+		func(c *Config) error { return validateExceptions(c.Exceptions) },
+	} {
+		if err := step(config); err != nil {
+			return err
+		}
 	}
-	if err := validateModules(config); err != nil {
-		return err
-	}
-	if err := validatePacks(config.Packs); err != nil {
-		return err
-	}
-	if err := validateDocumentation(config); err != nil {
-		return err
-	}
-	if err := validateChecks(config); err != nil {
-		return err
-	}
-	if err := validateTests(config); err != nil {
-		return err
-	}
-	if err := validateVerification(config); err != nil {
-		return err
-	}
-	if err := validatePortability(config); err != nil {
-		return err
-	}
-	if err := validateSupplyChain(config.SupplyChain); err != nil {
-		return err
-	}
-	if err := validatePolicyModules(config.PolicyModules); err != nil {
-		return err
-	}
-	return validateExceptions(config.Exceptions)
+	return nil
 }
 
 func validatePortability(config *Config) error {

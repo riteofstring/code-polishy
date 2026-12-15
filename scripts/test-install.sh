@@ -242,6 +242,7 @@ EOF
 EOF
   copy_file "${policy_root}/templates/code-polishyw" "${source_root}/templates/code-polishyw"
   copy_file "${policy_root}/templates/code-polishyw.ps1" "${source_root}/templates/code-polishyw.ps1"
+  copy_file "${policy_root}/templates/skill-presets.json" "${source_root}/templates/skill-presets.json"
   write_file "${source_root}/skills/unpackaged-fixture/SKILL.md" <<'EOF'
 # Unpackaged fixture
 EOF
@@ -548,7 +549,7 @@ content_digest="$(manifest_field "${manifest}" contentDigest)"
 for required in bin/code-polishy bin/code-polishy-launcher VERSION LICENSE README.md CHANGELOG.md \
   docs/installation.md docs/agent-workflows.md docs/catalog.json docs/capabilities.json schema/code-polishy.schema.json \
   schema/code-polishy-report.schema.json schema/sarif-schema-2.1.0.json \
-  templates/AGENTS.md \
+  templates/AGENTS.md templates/skill-presets.json \
   templates/code-polishyw templates/code-polishyw.ps1 \
   artifact-security/scanner-manifest.json \
   scripts/go_version.txt tools/shellcheck.sh \

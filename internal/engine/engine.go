@@ -36,6 +36,7 @@ type Engine struct {
 	formatPrerequisites  []policy.Finding
 	PolicyModuleNotes    []string
 	PackDataRoot         string
+	SkillPackDataRoot    string
 	execution            *executionRecorder
 	gitLabInspection     supplychain.GitLabInspection
 	securityScans        *securityScanRunner
@@ -176,6 +177,8 @@ func (engine *Engine) Doctor(ctx context.Context) (Report, error) {
 	if len(engine.Repository.Config.Packs) > 0 && engine.PackDataRoot != "" {
 		findings = append(findings, pack.FullTreeFindings(engine.Repository.Config.Packs, engine.PackDataRoot)...)
 	}
+	skillFindings, skillNotes := engine.skillPackDoctorFindingsAndNotes()
+	findings = append(findings, skillFindings...)
 	javascriptFindings, javascriptNotes := quality.JavaScriptBundleStatus(engine.Repository, files)
 	findings = append(findings, javascriptFindings...)
 	notes := []string{fmt.Sprintf("inventory: %d governed files across %d modules", len(files), len(engine.Repository.Config.Modules))}
@@ -184,6 +187,7 @@ func (engine *Engine) Doctor(ctx context.Context) (Report, error) {
 	}
 	notes = append(notes, engine.PolicyModuleNotes...)
 	notes = append(notes, javascriptNotes...)
+	notes = append(notes, skillNotes...)
 	notes = append(notes, testpolicy.Notes(engine.Repository, files)...)
 	if selected := testpolicy.OwnershipImportSelection(engine.Repository, files); len(selected) > 0 {
 		analysis := architecture.AnalyzeWithRunner(ctx, engine.Repository, selected, engine.Runner)
@@ -198,6 +202,7 @@ func (engine *Engine) Check(ctx context.Context, selection repository.Selection,
 	engine.executionPhase(ctx, "coverage", func(context.Context) {
 		findings = append(findings, engine.coverageFindings()...)
 		findings = append(findings, engine.lineBudgetChangeFindings(selection.Base)...)
+		findings = append(findings, engine.skillPackPolicyFindings()...)
 	})
 	engine.executionPhase(ctx, "quality", func(phaseContext context.Context) {
 		findings = append(findings, quality.Check(phaseContext, engine.Repository, selection, engine.Runner, profile)...)
@@ -670,6 +675,7 @@ func (engine *Engine) supplyChain(ctx context.Context, mode supplyChainMode) (Re
 		return Report{}, err
 	}
 	findings := append([]policy.Finding{}, engine.PolicyModuleFindings...)
+	findings = append(findings, engine.skillPackPolicyFindings()...)
 	findings = append(findings, supplychain.CoverageFindings(engine.Repository, files)...)
 	static := supplychain.Static
 	if mode == dependencyReviewMode {
@@ -727,7 +733,11 @@ func (engine *Engine) DependencyReview(ctx context.Context, base string) (Report
 	report.Findings = append(report.Findings, advisoryFindings(supplychain.NewDependencyAgeAdvisories(ctx, engine.Repository, changes))...)
 	defaultFindingPhase(report.Findings, policy.VerificationSecurity)
 	report = engine.normalizeReport(report)
-	report.Tables = append(dependencyReviewTables(changes), report.Tables...)
+	tables := dependencyReviewTables(changes)
+	if skillTable := engine.skillPackReviewTable(mergeBase); skillTable != nil {
+		tables = append(tables, *skillTable)
+	}
+	report.Tables = append(tables, report.Tables...)
 	report.Notes = append([]string{fmt.Sprintf("dependency review base: %s (%s)", base, mergeBase)}, report.Notes...)
 	return report, nil
 }
