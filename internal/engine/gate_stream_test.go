@@ -106,7 +106,7 @@ func rustSourceGate(t *testing.T, repo repository.Repository, plan rustfacts.Sou
 		Gate: gaterun.MergeGate, RequestedBase: "main", ExactBase: strings.Repeat("a", 40), Candidate: strings.Repeat("b", 40), PolicyLevel: "recommended",
 		Release: gaterun.ReleaseIdentity{Version: "test", Digest: strings.Repeat("a", 64)}, ConfigurationSHA256: strings.Repeat("b", 64),
 		Platform: gaterun.Platform{OS: "test", Arch: "test"}, Commands: []gaterun.CommandSpec{gateRunCommandSpec(planned, nil)},
-		Environment: []gaterun.EnvironmentInput{}, AmbientEnvironment: []gaterun.EnvironmentInput{}, BehaviorReview: testGateRunBehaviorReview(),
+		Environment: []gaterun.EnvironmentInput{}, AmbientEnvironment: []gaterun.EnvironmentInput{},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -120,7 +120,7 @@ func rustSourceGate(t *testing.T, repo repository.Repository, plan rustfacts.Sou
 
 func finishRustSourceGate(t *testing.T, boundary *gateArtifactRunner, status gaterun.RunStatus) gaterun.CommandOutcome {
 	t.Helper()
-	report, err := boundary.run.Finalize(gaterun.FinalizeOptions{Status: status, BehaviorReview: testGateRunBehaviorReview()})
+	report, err := boundary.run.Finalize(gaterun.FinalizeOptions{Status: status})
 	if err != nil {
 		t.Fatal(err)
 	}

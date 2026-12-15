@@ -41,7 +41,7 @@ bounded and deterministic. One batched read uses one normal launcher verificatio
 - [Isolated Task Sessions](task-sessions.md) specifies disposable-worktree
   boundaries, promotion, and artifacts.
 - [Artifact Security](artifact-security.md) documents shared container scanning,
-  producer contracts, OpenVEX, and optional behavior-review evidence custody.
+  producer contracts, and OpenVEX.
 - [Repository Size](repository-size.md) explains workspace and governed-content
   footprint reports, Git-base comparisons, and agent interpretation.
 - [Repository Trends](repository-trends.md) explains weekly rewrite, copy,
@@ -50,8 +50,6 @@ bounded and deterministic. One batched read uses one normal launcher verificatio
 ## Policy reference
 
 - [Architecture](policies/architecture.md)
-- [Behavior and final-state review](policies/behavior-review.md), including
-  experimental opt-in feature policy and task requests
 - [Code quality](policies/code-quality.md)
 - [Conditional modules](policies/conditional-modules.md)
 - [End-to-end reliability](policies/end-to-end-reliability.md)
@@ -76,8 +74,6 @@ bounded and deterministic. One batched read uses one normal launcher verificatio
 - [Repository Bootstrap Wrapper](design/bootstrap-wrapper.md) defines the
   one-command onboarding path, source trust boundary, and managed adoption
   ownership.
-- [Behavior Review Intent Custody](design/behavior-review-intent.md) explains
-  conditional request capture, stdin transport, and explicit evidence cleanup.
 - [Repository Size Analysis](design/repository-size-analysis.md) defines safe,
   bounded footprint measurement and its human/agent interpretation boundary.
 - [Repository Trends Design](design/repository-trends.md) explains history replay,
@@ -94,8 +90,6 @@ bounded and deterministic. One batched read uses one normal launcher verificatio
   inputs, WGSL ownership, and the current analysis boundary.
 - [Native Rust Test Evidence](design/rust-tests.md) defines Cargo selectors,
   managed Nextest results, retries and reusable test receipts.
-- [Rust Support Plan](plans/code-polishy-rust-support-plan.md) tracks the beta
-  implementation and the remaining requirements for first-class Rust support.
 - [Source Provenance](source-provenance.md) records public design references,
   toolchain origins, and implementation boundaries.
 - [Release Checklist](release-checklist.md) defines immutable tags and the

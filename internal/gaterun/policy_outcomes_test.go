@@ -69,7 +69,7 @@ func TestGateReportRejectsMissingOrInconsistentPolicyOutcomes(t *testing.T) {
 
 func policyOutcomeFinalization(identity Identity) FinalizeOptions {
 	return FinalizeOptions{
-		Status: RunPassed, BehaviorReview: identity.BehaviorReview,
+		Status: RunPassed,
 		Suppressed: []policy.Suppressed{{
 			Finding: policy.Finding{Check: "quality.lint", Status: policy.FindingSuppressed,
 				Remediation: policy.FindingRemediation{NextCommand: &policy.FindingCommand{Argv: []string{"code-polishy", "check"}, Cwd: "."}}},

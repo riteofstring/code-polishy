@@ -19,7 +19,7 @@ func TestGateRunRejectsChangedInstalledReachabilityEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 	commands := []MergeGateExecutionCommand{{Category: gaterun.Check, Scope: "repository", Cost: "quick", Command: policy.Command{Name: "check", Argv: []string{"verify"}, Cwd: ".", TimeoutSeconds: 30}}}
-	identity, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, testGateRunBehaviorReview(), nil)
+	identity, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, nil)
 	if err != nil || identity.PythonReachabilitySHA256 == "" {
 		t.Fatalf("gate omitted installed inputs: %+v, %v", identity, err)
 	}
@@ -36,7 +36,7 @@ func TestGateRunRejectsChangedInstalledReachabilityEvidence(t *testing.T) {
 	if err != nil || current != head {
 		t.Fatalf("installed edit changed Git candidate: %s, %v", current, err)
 	}
-	changed, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, testGateRunBehaviorReview(), nil)
+	changed, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, nil)
 	if err != nil || changed.PythonReachabilitySHA256 == identity.PythonReachabilitySHA256 {
 		t.Fatalf("installed edit retained gate identity: %+v, %v", changed, err)
 	}

@@ -47,7 +47,7 @@ func TestRustCargoCommandsEnterGateForNestedManifests(t *testing.T) {
 	}
 	commands := mergeGateCheckCommands(gaterun.SupplyChain, resolution.Commands)
 	commands = append(commands, mergeGateCheckCommands(gaterun.Check, compilation.Commands)...)
-	identity, err := gateRunIdentity(engine, gaterun.CheckpointGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "changed", commands, testGateRunBehaviorReview(), nil)
+	identity, err := gateRunIdentity(engine, gaterun.CheckpointGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "changed", commands, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -74,7 +74,7 @@ func capabilitiesHuman(inventory engine.CapabilityInventory) string {
 	if inventory.UpgradeDelta != nil {
 		fmt.Fprintln(&output, capabilityDeltaHuman(*inventory.UpgradeDelta))
 	}
-	fmt.Fprintln(&output, "Discovery selects no behavior features and executes no checks.")
+	fmt.Fprintln(&output, "Discovery activates no procedures and executes no checks.")
 	for _, entry := range inventory.Capabilities {
 		fmt.Fprintf(&output, "\n%s %s (%s): %s\n", strings.ToUpper(entry.Kind), entry.Name, entry.Availability, entry.Description)
 		fmt.Fprintf(&output, "  SOURCE: %s %s%s", entry.Source.Kind, entry.Source.Path, entry.Source.Pointer)

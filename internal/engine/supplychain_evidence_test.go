@@ -95,7 +95,7 @@ func TestGateRunRejectsChangedUntrackedGitEvidence(t *testing.T) {
 				t.Fatal(err)
 			}
 			commands := []MergeGateExecutionCommand{{Category: gaterun.Check, Scope: "repository", Cost: "quick", Command: policy.Command{Name: "evidence", Argv: []string{"verify"}, Cwd: ".", TimeoutSeconds: 30}}}
-			identity, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, testGateRunBehaviorReview(), nil)
+			identity, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, nil)
 			if err != nil || identity.GitEvidenceSHA256 == "" {
 				t.Fatalf("gate identity omitted evidence: %+v, %v", identity, err)
 			}
@@ -113,7 +113,7 @@ func TestGateRunRejectsChangedUntrackedGitEvidence(t *testing.T) {
 			if err != nil || current != head {
 				t.Fatalf("external evidence changed the committed candidate: %s, %v", current, err)
 			}
-			changed, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, testGateRunBehaviorReview(), nil)
+			changed, err := gateRunIdentity(engine, gaterun.MergeGate, "main", head, head, "recommended", commands, nil)
 			if err != nil || changed.GitEvidenceSHA256 == identity.GitEvidenceSHA256 {
 				t.Fatalf("changed evidence retained gate identity: %+v, %v", changed, err)
 			}
@@ -145,7 +145,7 @@ func storeGitEvidenceGate(t *testing.T, root string, identity gaterun.Identity) 
 	if _, err := run.RecordAttempt(0, gaterun.AttemptInput{Status: gaterun.Passed}, result); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed, BehaviorReview: identity.BehaviorReview}); err != nil {
+	if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed}); err != nil {
 		t.Fatal(err)
 	}
 }

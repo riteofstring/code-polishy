@@ -82,9 +82,6 @@ func EffectiveQuality(quality Quality) Quality {
 
 func applyDefaults(config *Config) {
 	generationDefaults(&config.Generation)
-	if behaviorReview := config.Verification.BehaviorReview; behaviorReview != nil {
-		defaultString(&behaviorReview.DefaultRequiredAt, BehaviorReviewOnRequest)
-	}
 	config.Quality = EffectiveQuality(config.Quality)
 	defaultInt(&config.SupplyChain.MinimumReleaseAgeDays, MinimumReleaseAgeDays)
 	defaultInt(&config.SupplyChain.PreferredNewDependencyAgeDays, PreferredNewDependencyAgeDays)

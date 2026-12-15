@@ -13,7 +13,6 @@ import (
 func (engine *Engine) addConfiguredCapabilities(inventory *CapabilityInventory, files []string) {
 	engine.addDeclaredCapabilities(inventory, files)
 	engine.addCheckCapabilities(inventory, files)
-	engine.addBehaviorCapabilities(inventory)
 }
 
 func (engine *Engine) addDeclaredCapabilities(inventory *CapabilityInventory, files []string) {
@@ -57,18 +56,6 @@ func (engine *Engine) addCheckCapabilities(inventory *CapabilityInventory, files
 		}
 		engine.markCapabilityApplicability(&entry, files)
 		inventory.Capabilities = append(inventory.Capabilities, entry)
-	}
-}
-
-func (engine *Engine) addBehaviorCapabilities(inventory *CapabilityInventory) {
-	config := engine.Repository.Config
-	if review := config.Verification.BehaviorReview; review != nil {
-		for index, feature := range review.Features {
-			entry := configuredCapability("behavior-feature", feature.Name, feature.Description, fmt.Sprintf("/verification/behaviorReview/features/%d", index))
-			entry.Aliases, entry.Paths, entry.Modules = reportArray(feature.Aliases), reportArray(feature.Paths), reportArray(feature.Modules)
-			entry.Enforcement, entry.Workflows = []string{review.EffectiveRequiredAt(feature)}, []string{"docs/policies/behavior-review.md"}
-			inventory.Capabilities = append(inventory.Capabilities, entry)
-		}
 	}
 }
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/riteofstring/code-polishy/internal/architecture"
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
+	"github.com/riteofstring/code-polishy/internal/architecturereview"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/repository"
 	testpolicy "github.com/riteofstring/code-polishy/internal/testing"
@@ -18,20 +18,20 @@ func (engine *Engine) ArchitectureReview(ctx context.Context, base, action strin
 	}
 	switch action {
 	case "prepare":
-		prepared, err := behaviorreview.PrepareArchitectureReview(ctx, engine.Repository, base, input)
+		prepared, err := architecturereview.PrepareArchitectureReview(ctx, engine.Repository, base, input)
 		if err != nil {
 			return report, err
 		}
 		report.ArchitecturePreparation = &prepared
 		return report, nil
 	case "finalize":
-		status, err := behaviorreview.FinalizeArchitectureReview(ctx, engine.Repository, base, input)
+		status, err := architecturereview.FinalizeArchitectureReview(ctx, engine.Repository, base, input)
 		if err != nil {
 			return report, err
 		}
 		return engine.withArchitectureReviewStatus(report, status, base), nil
 	case "status":
-		status, err := behaviorreview.ArchitectureReviewStatusFor(ctx, engine.Repository, base, input)
+		status, err := architecturereview.ArchitectureReviewStatusFor(ctx, engine.Repository, base, input)
 		if err != nil {
 			return report, err
 		}
@@ -41,14 +41,14 @@ func (engine *Engine) ArchitectureReview(ctx context.Context, base, action strin
 	}
 }
 
-func (engine *Engine) architectureReviewInput(ctx context.Context) (behaviorreview.ArchitectureReviewInput, Report, error) {
+func (engine *Engine) architectureReviewInput(ctx context.Context) (architecturereview.ArchitectureReviewInput, Report, error) {
 	candidate, err := engine.Repository.CleanHead()
 	if err != nil {
-		return behaviorreview.ArchitectureReviewInput{}, Report{}, err
+		return architecturereview.ArchitectureReviewInput{}, Report{}, err
 	}
 	selection, err := engine.Repository.Select("all", nil)
 	if err != nil {
-		return behaviorreview.ArchitectureReviewInput{}, Report{}, err
+		return architecturereview.ArchitectureReviewInput{}, Report{}, err
 	}
 	analysis := architecture.AnalyzeWithRunner(ctx, engine.Repository, selection.Files, engine.Runner)
 	findings := append(analysis.Findings, architecture.CoverageFindings(engine.Repository, selection.Files)...)
@@ -60,18 +60,18 @@ func (engine *Engine) architectureReviewInput(ctx context.Context) (behaviorrevi
 	report.SourceDependencyGraph = analysis.Graph
 	current, err := engine.Repository.CleanHead()
 	if err != nil || current != candidate {
-		return behaviorreview.ArchitectureReviewInput{}, report, fmt.Errorf("architecture review candidate changed during analysis: %v", err)
+		return architecturereview.ArchitectureReviewInput{}, report, fmt.Errorf("architecture review candidate changed during analysis: %v", err)
 	}
 	if analysis.Graph == nil {
 		if !HasFindings(report) {
-			return behaviorreview.ArchitectureReviewInput{}, report, fmt.Errorf("architecture review requires complete source dependency coverage")
+			return architecturereview.ArchitectureReviewInput{}, report, fmt.Errorf("architecture review requires complete source dependency coverage")
 		}
-		return behaviorreview.ArchitectureReviewInput{}, report, nil
+		return architecturereview.ArchitectureReviewInput{}, report, nil
 	}
-	return behaviorreview.ArchitectureReviewInput{Graph: *analysis.Graph, Findings: report.Findings}, report, nil
+	return architecturereview.ArchitectureReviewInput{Graph: *analysis.Graph, Findings: report.Findings}, report, nil
 }
 
-func (engine *Engine) withArchitectureReviewStatus(report Report, status behaviorreview.ArchitectureReviewStatus, base string) Report {
+func (engine *Engine) withArchitectureReviewStatus(report Report, status architecturereview.ArchitectureReviewStatus, base string) Report {
 	findings := architecture.ReviewSignalFindings(status.Signals, status.State == "passed", base)
 	if status.State == "required" {
 		findings = append(findings, policy.Finding{Check: "policy.architectureReview", Path: policy.ConfigFilename, Subject: "required", Message: status.Reason,

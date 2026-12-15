@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	Version            = 6
+	Version            = 7
 	DefaultStreamLimit = 1 << 20
 	MaximumStreamLimit = 8 << 20
 )
@@ -60,7 +60,6 @@ const (
 	Build            CommandCategory = "build"
 	SupplyChain      CommandCategory = "supply-chain"
 	ArtifactSecurity CommandCategory = "artifact-security"
-	BehaviorProof    CommandCategory = "behavior-proof"
 )
 
 type CommandStatus string
@@ -76,23 +75,6 @@ const (
 	RunPassed      RunStatus = "passed"
 	RunFailed      RunStatus = "failed"
 	RunOperational RunStatus = "operational"
-)
-
-type BehaviorReviewState string
-
-const (
-	BehaviorReviewNotRun   BehaviorReviewState = "not-run"
-	BehaviorReviewRequired BehaviorReviewState = "required"
-	BehaviorReviewPassed   BehaviorReviewState = "passed"
-	BehaviorReviewFailed   BehaviorReviewState = "failed"
-)
-
-type BehaviorReviewBoundary string
-
-const (
-	BehaviorReviewOnRequest  BehaviorReviewBoundary = "on-request"
-	BehaviorReviewMerge      BehaviorReviewBoundary = "merge"
-	BehaviorReviewCheckpoint BehaviorReviewBoundary = "checkpoint"
 )
 
 type FailureCategory string
@@ -159,21 +141,6 @@ type ArtifactSpec struct {
 	Required bool   `json:"required"`
 }
 
-type BehaviorReviewFeatureSelection struct {
-	Name    string   `json:"name"`
-	Reasons []string `json:"reasons"`
-}
-
-type BehaviorReview struct {
-	State            BehaviorReviewState              `json:"state"`
-	RequiredBoundary BehaviorReviewBoundary           `json:"required_boundary"`
-	SelectedFeatures []BehaviorReviewFeatureSelection `json:"selected_features"`
-	SelectionDigest  string                           `json:"selection_digest"`
-	FullCandidate    bool                             `json:"full_candidate"`
-	ReviewID         string                           `json:"review_id"`
-	ReceiptPath      string                           `json:"receipt_path"`
-}
-
 type IdentityInput struct {
 	Gate                     GateKind
 	RequestedBase            string
@@ -189,7 +156,6 @@ type IdentityInput struct {
 	Commands                 []CommandSpec
 	Environment              []EnvironmentInput
 	AmbientEnvironment       []EnvironmentInput
-	BehaviorReview           BehaviorReview
 }
 
 type Identity struct {
@@ -208,7 +174,6 @@ type Identity struct {
 	Commands                 []CommandSpec            `json:"commands"`
 	Environment              []EnvironmentFingerprint `json:"environment"`
 	AmbientEnvironment       []EnvironmentFingerprint `json:"ambient_environment"`
-	BehaviorReview           BehaviorReview           `json:"behavior_review"`
 }
 
 type CommandRef struct {
@@ -282,7 +247,6 @@ type Report struct {
 	TestEvidence          []TestEvidence                 `json:"test_evidence"`
 	TestDiagnostics       []TestDiagnostic               `json:"test_diagnostics"`
 	SuiteSatisfactions    []SuiteSatisfaction            `json:"suite_satisfactions"`
-	BehaviorReview        BehaviorReview                 `json:"behavior_review"`
 	SHA256                string                         `json:"sha256"`
 }
 
@@ -353,7 +317,6 @@ type FinalizeOptions struct {
 	TestEvidence          []TestEvidence
 	TestDiagnostics       []TestDiagnostic
 	SuiteSatisfactions    []SuiteSatisfactionInput
-	BehaviorReview        BehaviorReview
 	CompletedAt           time.Time
 }
 

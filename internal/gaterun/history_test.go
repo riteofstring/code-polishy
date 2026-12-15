@@ -18,7 +18,7 @@ func TestStoredTestOutcomesSeparateOtherFormatsFromInvalidRecords(t *testing.T) 
 	recordAttempt(t, run, 0, Failed, 1, "", "first failure", 16)
 	recordAttempt(t, run, 0, Passed, 0, "retry pass", "", 16)
 	recordAttempt(t, run, 1, Passed, 0, "", "", 16)
-	if _, err := run.Finalize(FinalizeOptions{Status: RunPassed, Findings: []policy.Finding{}, Notes: []string{}, BehaviorReview: identity.BehaviorReview}); err != nil {
+	if _, err := run.Finalize(FinalizeOptions{Status: RunPassed, Findings: []policy.Finding{}, Notes: []string{}}); err != nil {
 		t.Fatal(err)
 	}
 	older := filepath.Join(root, reportsDirectory, string(CheckpointGate), strings.Repeat("c", 64), executionsDirectory, "run-"+strings.Repeat("d", 32))

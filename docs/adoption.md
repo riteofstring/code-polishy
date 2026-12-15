@@ -881,47 +881,6 @@ Export prints the bundle SHA-256. Import verifies it and atomically replaces one
 authenticated CI bundle. This composes whole-suite evidence; it does not
 aggregate partial or sharded results.
 
-### Keep behavior and final-state evidence in custody
-
-This workflow is experimental; its installed-release Unix and native Windows
-acceptance contracts and real multi-repository dogfood must meet the release
-checklist.
-
-Retrieve missing scoped review requirements with `design-context` to determine
-whether checked-in policy or an explicit feature selects behavior review.
-Optional review retains no request. When review is selected, the agent harness must pass the user's
-exact original request and supplied acceptance criteria at the task-base commit,
-through `behavior-review capture-intent --intent-file -` so no duplicate
-plaintext transport file remains. Repeat capture before acting on a later message only when it changes
-final artifacts, observable behavior, or acceptance criteria. Do not capture
-status questions, approvals, authentication or publication directions, or
-other operational coordination. Correction capture accepts staged, unstaged,
-deleted, and untracked candidate state and records its digest. Capture invokes
-neither tests nor an AI reviewer. Repositories may define named features at
-`on-request`, `merge`, or `checkpoint`; users may select configured features
-during capture or append them later with `behavior-review require`.
-
-After the candidate is committed, use `behavior-review status --base TASK_BASE`
-to inspect the decision. `NOT RUN` means optional review was skipped. When
-review is required, start a review subagent with no inherited conversation and
-give it only the generated packet. If the harness cannot start subagents, use a
-separate clean AI invocation with only that packet.
-
-When selected review crosses CI jobs, CI must retain the complete
-`.code-polishy-reports/behavior-review` directory from intent capture through
-preparation, proof, finalization, and the applicable gate, or transfer it as an
-explicit trusted artifact. Checkpoint and merge gates replay every cited proof
-and force the selected feature suites; the primary agent or harness must keep
-the review subagent packet-only. Repositories with no behavior-review policy
-need no AI artifact and retain their ordinary gate runtime. See
-[Behavior and Final-State Review](policies/behavior-review.md) before relying on
-the workflow.
-
-After all selected gates and evidence transfers finish, run `code-polishy
-behavior-review cleanup` to remove the complete managed behavior-review
-directory. Cleanup is explicit and idempotent; running it before a selected
-gate discards evidence that gate requires.
-
 The runner must either have the locked release installed or execute its exact
 digest-pinned OCI image; Code Polishy is never downloaded during a check.
 Bootstrap target dependencies from frozen inputs before doctor, because

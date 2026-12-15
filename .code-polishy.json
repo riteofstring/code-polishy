@@ -217,8 +217,6 @@
           "internal/engine/test_receipt_runner.go",
           "internal/engine/test_execution_view.go",
           "internal/engine/rust_tests_test.go",
-          "internal/behaviorreview/proof.go",
-          "internal/behaviorreview/rust_proof_test.go",
           "internal/testartifact/execution.go",
           "internal/testartifact/nextest.go",
           "internal/testartifact/nextest_config.go",
@@ -453,17 +451,6 @@
         ]
       },
       {
-        "path": "docs/design/behavior-review-intent.md",
-        "sourcePaths": [
-          "internal/behaviorreview/intent.go",
-          "internal/behaviorreview/cleanup.go",
-          "internal/behaviorreview/types.go",
-          "internal/engine/behavior_review.go",
-          "cmd/code-polishy/behavior_review.go",
-          "cmd/code-polishy/behavior_review_output.go"
-        ]
-      },
-      {
         "path": "docs/design/installed-release-verification.md",
         "sourcePaths": [
           "internal/release/manifest_writer.go",
@@ -487,8 +474,6 @@
       {
         "path": "docs/design/historical-review-policy.md",
         "sourcePaths": [
-          "internal/policy/review_snapshot.go",
-          "internal/engine/behavior_review_decision.go",
           "internal/engine/merge_gate.go",
           "internal/supplychain/review.go",
           "internal/supplychain/review_inventory.go",
@@ -602,10 +587,9 @@
         "repository",
         "runner",
         "gaterun",
-        "finalstate",
         "durablefile",
         "strictjson",
-        "behaviorreview",
+        "architecturereview",
         "documentation",
         "agents",
         "release",
@@ -681,10 +665,6 @@
       "dependsOn": ["policy", "testartifact", "durablefile", "strictjson"]
     },
     {
-      "name": "finalstate",
-      "paths": ["internal/finalstate/**"]
-    },
-    {
       "name": "durablefile",
       "paths": ["internal/durablefile/**"]
     },
@@ -693,16 +673,13 @@
       "paths": ["internal/strictjson/**"]
     },
     {
-      "name": "behaviorreview",
-      "paths": ["internal/behaviorreview/**"],
+      "name": "architecturereview",
+      "paths": ["internal/architecturereview/**"],
       "dependsOn": [
         "architecture",
-        "finalstate",
         "gaterun",
         "policy",
         "repository",
-        "runner",
-        "testing",
         "strictjson"
       ]
     },
@@ -819,8 +796,7 @@
         "agents",
         "architecture",
         "artifactsecurity",
-        "behaviorreview",
-        "finalstate",
+        "architecturereview",
         "gaterun",
         "pack",
         "policy",
@@ -847,9 +823,9 @@
       "dependsOn": [
         "agents",
         "artifactsecurity",
+        "architecturereview",
         "documentation",
         "engine",
-        "finalstate",
         "pack",
         "policy",
         "release",
@@ -873,7 +849,6 @@
         "scripts/**",
         "skills/**",
         "templates/architecture-review.md",
-        "templates/behavior-review.md",
         "templates/policy-exception.md",
         "tools/**"
       ]
@@ -899,10 +874,9 @@
         "gaterun",
         "testartifact",
         "testreceipt",
-        "finalstate",
         "durablefile",
         "strictjson",
-        "behaviorreview",
+        "architecturereview",
         "documentation",
         "agents",
         "release",
@@ -1023,14 +997,6 @@
         "paths": ["internal/testreceipt/**/*_test.go"]
       },
       {
-        "name": "finalstate-unit",
-        "kind": "unit",
-        "scope": "module",
-        "modules": ["finalstate"],
-        "argv": ["go", "test", "-count=1", "./internal/finalstate/..."],
-        "paths": ["internal/finalstate/**/*_test.go"]
-      },
-      {
         "name": "durablefile-unit",
         "kind": "unit",
         "scope": "module",
@@ -1047,13 +1013,13 @@
         "paths": ["internal/strictjson/**/*_test.go"]
       },
       {
-        "name": "behaviorreview-unit",
+        "name": "architecturereview-unit",
         "kind": "unit",
         "scope": "module",
-        "modules": ["behaviorreview"],
+        "modules": ["architecturereview"],
         "environment": ["SDKROOT", "DEVELOPER_DIR"],
-        "argv": ["go", "test", "-count=1", "./internal/behaviorreview/..."],
-        "paths": ["internal/behaviorreview/**/*_test.go"]
+        "argv": ["go", "test", "-count=1", "./internal/architecturereview/..."],
+        "paths": ["internal/architecturereview/**/*_test.go"]
       },
       {
         "name": "documentation-unit",
@@ -1498,42 +1464,11 @@
         "timeoutSeconds": 3600
       },
       {
-        "name": "behaviorreview-artifacts-mutation",
+        "name": "architecturereview-mutation",
         "kind": "mutation",
         "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(intent|proof|requirements|review|review_material|selection)[.]go$"
-        ],
-        "timeoutSeconds": 3600
-      },
-      {
-        "name": "behaviorreview-intent-mutation",
-        "kind": "mutation",
-        "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(artifact.*|checkpoint|common|final_state|proof|review|types)[.]go$"
-        ],
-        "timeoutSeconds": 3600
-      },
-      {
-        "name": "behaviorreview-proof-mutation",
-        "kind": "mutation",
-        "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(artifact.*|checkpoint|common|final_state|intent|requirements|review_material|selection|types)[.]go$"
-        ],
+        "modules": ["architecturereview"],
+        "argv": ["./scripts/go-mutation.sh", "./internal/architecturereview"],
         "timeoutSeconds": 3600
       },
       {
@@ -1873,11 +1808,6 @@
         "focusedSuite": "testreceipt-unit"
       },
       {
-        "paths": ["internal/finalstate/**/*_test.go"],
-        "module": "finalstate",
-        "focusedSuite": "finalstate-unit"
-      },
-      {
         "paths": ["internal/durablefile/**/*_test.go"],
         "module": "durablefile",
         "focusedSuite": "durablefile-unit"
@@ -1888,9 +1818,9 @@
         "focusedSuite": "strictjson-unit"
       },
       {
-        "paths": ["internal/behaviorreview/**/*_test.go"],
-        "module": "behaviorreview",
-        "focusedSuite": "behaviorreview-unit"
+        "paths": ["internal/architecturereview/**/*_test.go"],
+        "module": "architecturereview",
+        "focusedSuite": "architecturereview-unit"
       },
       {
         "paths": ["internal/documentation/**/*_test.go"],

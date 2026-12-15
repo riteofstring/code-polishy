@@ -3,7 +3,6 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
 
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/repository"
@@ -14,7 +13,6 @@ type ContextRequest struct {
 	Files      []string
 	NewPaths   []string
 	Modules    []string
-	Features   []string
 	Situations []string
 	Workflow   string
 }
@@ -25,13 +23,6 @@ type RepositoryContext struct {
 	Situations       []string                               `json:"situations"`
 	DesignDocuments  []repository.ContextDocument           `json:"designDocuments"`
 	Handoffs         []repository.OperationalHandoffContext `json:"handoffs"`
-	Review           ContextReviewRequirement               `json:"review"`
-}
-
-type ContextReviewRequirement struct {
-	Required         bool     `json:"required"`
-	Reason           string   `json:"reason"`
-	SelectedFeatures []string `json:"selectedFeatures"`
 }
 
 func (engine *Engine) DesignContext(request ContextRequest) (Report, error) {
@@ -53,51 +44,12 @@ func (engine *Engine) DesignContext(request ContextRequest) (Report, error) {
 		return engine.designContextReport(findings), err
 	}
 	context, findings := engine.loadRepositoryContext(resolution, handoffs, situations)
-	features, err := policy.ResolveBehaviorReviewFeatures(engine.Repository.Config, request.Features)
-	if err != nil {
-		return Report{}, err
-	}
-	if context != nil {
-		context.Review = engine.contextReviewRequirement(selection, features)
-	}
 	report := engine.designContextReport(findings)
 	report.RepositoryContext = context
 	if selection.Requested.Mode != "" {
 		report.RequestedSelection = &selection.Requested
 	}
 	return engine.normalizeReport(report), nil
-}
-
-func (engine *Engine) contextReviewRequirement(selection repository.Selection, explicit []string) ContextReviewRequirement {
-	configured := engine.contextRequiredFeatures(selection)
-	selected := sortedUniqueStrings(append(slices.Clone(explicit), configured...))
-	explicitlySelected := len(explicit) > 0
-	policySelected := len(configured) > 0 || engine.contextRequiresFullReview(selection)
-	reason := "behavior review is optional for the selected scope"
-	if explicitlySelected && policySelected {
-		reason = "behavior review is explicitly requested and required by policy for the selected scope"
-	} else if explicitlySelected {
-		reason = "behavior review is explicitly requested"
-	} else if policySelected {
-		reason = "behavior review is required by policy for the selected scope"
-	}
-	return ContextReviewRequirement{Required: explicitlySelected || policySelected, Reason: reason, SelectedFeatures: selected}
-}
-
-func (engine *Engine) contextRequiredFeatures(selection repository.Selection) []string {
-	impact := engine.Repository.ImpactForPaths(selection.Candidate.Paths(), selection.Requested.Modules...)
-	result := []string{}
-	for _, feature := range behaviorReviewFeatures(engine.Repository.Config) {
-		if behaviorReviewFeatureRequired(engine.Repository.Config, feature, impact, BehaviorReviewMerge) {
-			result = append(result, feature.Name)
-		}
-	}
-	return sortedUniqueStrings(result)
-}
-
-func (engine *Engine) contextRequiresFullReview(selection repository.Selection) bool {
-	return !engine.Repository.ClassifyDocumentationCandidate(selection).Ordinary &&
-		behaviorReviewPersistentRequirement(engine.Repository.Config, BehaviorReviewMerge, true)
 }
 
 func (engine *Engine) designContextReport(findings []policy.Finding) Report {

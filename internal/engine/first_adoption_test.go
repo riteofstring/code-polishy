@@ -126,7 +126,7 @@ func firstAdoptionEngine(t *testing.T, configPath string) (string, string, *Engi
 func requireFirstAdoptionPlan(t *testing.T, plan MergeGateExecutionPlan, configPath, reason string) {
 	t.Helper()
 	if !plan.FirstAdoption || plan.BaseConfigurationPath != configPath || plan.Level != testpolicy.MergeLevelFull ||
-		!slices.Equal(plan.Reasons, []string{reason}) || plan.BehaviorReview.status.State != BehaviorReviewNotRun {
+		!slices.Equal(plan.Reasons, []string{reason}) {
 		t.Fatalf("plan = %+v", plan)
 	}
 }

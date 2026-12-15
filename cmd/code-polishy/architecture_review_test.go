@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
+	"github.com/riteofstring/code-polishy/internal/architecturereview"
 	"github.com/riteofstring/code-polishy/internal/engine"
 )
 
@@ -39,11 +39,11 @@ func TestArchitectureReviewCLIReportsRequiredPreparedAndAcceptedEvidence(t *test
 		t.Fatalf("prepare status=%d stdout=%s stderr=%s", status, stdout, stderr)
 	}
 	prepared := report.ArchitecturePreparation
-	result := behaviorreview.ArchitectureReviewResult{
+	result := architecturereview.ArchitectureReviewResult{
 		Protocol: "architecture-review/v1", ReviewID: prepared.ReviewID,
 		Base: prepared.Base, Candidate: prepared.Candidate, Topology: prepared.Topology,
-		Decision: "accept", Rationale: "One application value calculation has one owner.", Findings: []behaviorreview.ArchitectureReviewFinding{},
-		Evidence: []behaviorreview.ArchitectureCitation{{Pointer: "/graph/nodes/0/path", Quote: "value.go", Rationale: "The application module owns the only production source."}},
+		Decision: "accept", Rationale: "One application value calculation has one owner.", Findings: []architecturereview.ArchitectureReviewFinding{},
+		Evidence: []architecturereview.ArchitectureCitation{{Pointer: "/graph/nodes/0/path", Quote: "value.go", Rationale: "The application module owns the only production source."}},
 	}
 	data, err := json.Marshal(result)
 	if err != nil {

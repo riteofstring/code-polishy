@@ -19,7 +19,7 @@ func TestGateReportPersistsValidatedIndependentSourceGraph(t *testing.T) {
 	recordAttempt(t, run, 0, Passed, 0, "ok", "", 16)
 	graph := gateReportTestGraph(t)
 	expected := sourcegraph.Clone(&graph)
-	prepared, err := run.PrepareFinalization(FinalizeOptions{Status: RunPassed, BehaviorReview: identity.BehaviorReview, SourceDependencyGraph: &graph})
+	prepared, err := run.PrepareFinalization(FinalizeOptions{Status: RunPassed, SourceDependencyGraph: &graph})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestGateReportCannotPublishInvalidSourceGraph(t *testing.T) {
 	recordAttempt(t, run, 0, Passed, 0, "ok", "", 16)
 	graph := gateReportTestGraph(t)
 	graph.Inputs = nil
-	if _, err := run.Finalize(FinalizeOptions{Status: RunPassed, BehaviorReview: identity.BehaviorReview, SourceDependencyGraph: &graph}); !errors.Is(err, ErrInvalidArtifact) {
+	if _, err := run.Finalize(FinalizeOptions{Status: RunPassed, SourceDependencyGraph: &graph}); !errors.Is(err, ErrInvalidArtifact) {
 		t.Fatalf("invalid graph published: %v", err)
 	}
 	if _, err := LoadReport(run.repositoryRoot, identity); !errors.Is(err, ErrMissingArtifact) {
@@ -84,7 +84,7 @@ func TestGateReportReloadsGraphLargerThanEightMiB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	report, err := run.Finalize(FinalizeOptions{Status: RunPassed, BehaviorReview: identity.BehaviorReview, SourceDependencyGraph: &canonical})
+	report, err := run.Finalize(FinalizeOptions{Status: RunPassed, SourceDependencyGraph: &canonical})
 	if err != nil {
 		t.Fatal(err)
 	}

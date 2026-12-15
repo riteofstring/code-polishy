@@ -384,8 +384,7 @@ with the reported source identified; they are not discarded or assigned an
 invented line. Workspace metadata, not parsed package-ID strings, owns identity.
 
 [Rust input coverage](rust-inputs.md) defines control input selection and the
-governed toolchain. The [implementation plan](../plans/code-polishy-rust-support-plan.md)
-records the remaining Rust capabilities and acceptance work.
+governed toolchain.
 
 ## Test runner provisioning
 

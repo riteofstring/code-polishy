@@ -624,5 +624,4 @@ Add any of these capabilities only if Phase 1 demonstrates a concrete gap:
   assertion rather than independent proof of execution unless an authenticated
   execution boundary produces and custodies it, and no receipt proves an LLM
   followed every prose instruction or made a sound judgment. Reuse existing
-  `gate-run` storage and candidate identity patterns (treating `behaviorReview`
-  as prior art only, with no dependency on its continued existence).
+  `gate-run` storage and candidate identity patterns.

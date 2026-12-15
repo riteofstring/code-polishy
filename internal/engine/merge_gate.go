@@ -5,13 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"reflect"
 	"slices"
 
 	"github.com/riteofstring/code-polishy/internal/architecture"
 	"github.com/riteofstring/code-polishy/internal/architecture/sourcegraph"
 	"github.com/riteofstring/code-polishy/internal/artifactsecurity"
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
 	"github.com/riteofstring/code-polishy/internal/gaterun"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/quality"
@@ -28,7 +28,6 @@ type MergeGateExecutionPlan struct {
 	Selection             repository.Selection
 	Tests                 testpolicy.Plan
 	Commands              []MergeGateExecutionCommand
-	BehaviorReview        behaviorReviewDecision
 	FirstAdoption         bool
 	BaseConfigurationPath string
 }
@@ -43,10 +42,7 @@ type MergeGateExecutionCommand struct {
 }
 
 type mergeGateExecution struct {
-	controller    *gateRunController
-	proofCommands []MergeGateExecutionCommand
-	reviewReport  *Report
-	reviewErr     error
+	controller *gateRunController
 }
 
 func (engine *Engine) Gate(ctx context.Context) (Report, error) {
@@ -84,14 +80,7 @@ func (engine *Engine) executeMergeGatePlan(ctx context.Context, base string, pla
 	if execution.controller.alreadyPassed != nil {
 		return engine.alreadyPassedMergeGate(ctx, base, plan, execution.controller)
 	}
-	if execution.reviewErr != nil {
-		return engine.finalizeMergeGateReviewError(ctx, base, plan, execution)
-	}
-	if execution.reviewReport != nil {
-		report := engine.withMergeGateMetadata(ctx, *execution.reviewReport, base, plan)
-		return execution.controller.finalize(engine, report, nil)
-	}
-	return engine.executeMergeGateCommands(ctx, base, plan, execution)
+	return engine.executePlannedMergeGate(ctx, base, plan, execution.controller)
 }
 
 func (engine *Engine) alreadyPassedMergeGate(ctx context.Context, base string, plan MergeGateExecutionPlan, controller *gateRunController) (Report, error) {
@@ -117,7 +106,6 @@ func (engine *Engine) alreadyPassedMergeGate(ctx context.Context, base string, p
 		Suppressed:            append([]policy.Suppressed{}, controller.alreadyPassed.Suppressed...),
 		Assessed:              append([]policy.AssessedVulnerability{}, controller.alreadyPassed.Assessed...),
 		ReleaseAges:           append([]policy.AssessedReleaseAge{}, controller.alreadyPassed.ReleaseAges...),
-		BehaviorReview:        &controller.behaviorStatus,
 		GitEvidence:           evidence,
 		GateRunPolicy:         &GateRunPolicy{Status: "already-passed", ReportPath: controller.alreadyPassedPath, ReusedPhases: reused},
 		Security:              controller.alreadyPassed.Security,
@@ -135,62 +123,12 @@ func (engine *Engine) prepareMergeGateExecution(ctx context.Context, base string
 	if err != nil {
 		return mergeGateExecution{}, err
 	}
-	replayPlan, reviewReport, reviewErr := engine.behaviorReviewReplayPlanReport(ctx, plan)
-	proofCommands, err := gateBehaviorProofCommands(replayPlan)
-	if err != nil {
-		return mergeGateExecution{}, err
-	}
-	gateCommands := append(proofCommands, plan.Commands...)
-	initialStatus := plan.BehaviorReview.status
-	if reviewReport != nil && reviewReport.BehaviorReview != nil {
-		initialStatus = *reviewReport.BehaviorReview
-	}
-	if reviewErr == nil && reviewReport == nil && plan.BehaviorReview.required {
-		initialStatus = plan.BehaviorReview.withState(BehaviorReviewPassed, replayPlan.Receipt.ReviewID, behaviorReviewReceiptPath)
-	}
-	controller, err := newGateRunController(engine, gaterun.MergeGate, base, plan.Selection.Base, candidate, plan.Level, gateCommands, initialStatus, options.Resume)
+	controller, err := newGateRunController(engine, gaterun.MergeGate, base, plan.Selection.Base, candidate, plan.Level, plan.Commands, options.Resume)
 	if err != nil {
 		return mergeGateExecution{}, err
 	}
 	controller.workingTreeCandidate = workingTreeCandidate
-	return mergeGateExecution{
-		controller: controller, proofCommands: proofCommands, reviewReport: reviewReport, reviewErr: reviewErr,
-	}, nil
-}
-
-func (engine *Engine) finalizeMergeGateReviewError(ctx context.Context, base string, plan MergeGateExecutionPlan, execution mergeGateExecution) (Report, error) {
-	report := withBehaviorReview(Report{}, execution.controller.behaviorStatus)
-	report = engine.withMergeGateMetadata(ctx, report, base, plan)
-	return execution.controller.finalize(engine, report, execution.reviewErr)
-}
-
-func (engine *Engine) executeMergeGateCommands(ctx context.Context, base string, plan MergeGateExecutionPlan, execution mergeGateExecution) (Report, error) {
-	if replayErr := execution.replayBehaviorReview(ctx, engine, plan.Selection.Base, plan.BehaviorReview.selection); replayErr != nil {
-		return engine.finalizeMergeGateReplayFailure(ctx, base, plan, execution.controller, replayErr)
-	}
-	return engine.executePlannedMergeGate(ctx, base, plan, execution.controller)
-}
-
-func (execution mergeGateExecution) replayBehaviorReview(
-	ctx context.Context, engine *Engine, base string, selection behaviorreview.ReviewSelection,
-) error {
-	if len(execution.proofCommands) == 0 {
-		return nil
-	}
-	return execution.controller.replayBehaviorReview(ctx, engine, base, selection)
-}
-
-func (engine *Engine) finalizeMergeGateReplayFailure(ctx context.Context, base string, plan MergeGateExecutionPlan, controller *gateRunController, replayErr error) (Report, error) {
-	replayReport, replayReportErr := engine.behaviorReviewGateFailureReport(ctx, plan, replayErr)
-	report := Report{}
-	if replayReport != nil {
-		report = *replayReport
-	}
-	report = withBehaviorReview(report, plan.BehaviorReview.withState(
-		BehaviorReviewFailed, controller.behaviorReview.ReviewID, controller.behaviorReview.ReceiptPath,
-	))
-	report = engine.withMergeGateMetadata(ctx, report, base, plan)
-	return controller.finalize(engine, report, replayReportErr)
+	return mergeGateExecution{controller: controller}, nil
 }
 
 func (engine *Engine) executePlannedMergeGate(ctx context.Context, base string, plan MergeGateExecutionPlan, controller *gateRunController) (Report, error) {
@@ -199,7 +137,6 @@ func (engine *Engine) executePlannedMergeGate(ctx context.Context, base string, 
 	plannedEngine.Runner = plannedRunner
 	report, gateErr := plannedEngine.runMergeGateLevel(ctx, plan)
 	gateErr = mergeGateExecutionError(gateErr, report, plannedRunner, plan.Commands)
-	report = withBehaviorReview(report, controller.behaviorStatus)
 	report = engine.withMergeGateMetadata(ctx, report, base, plan)
 	return controller.finalize(engine, report, gateErr)
 }
@@ -231,9 +168,6 @@ func mergeGateExecutionError(gateErr error, report Report, plannedRunner *mergeG
 }
 
 func (engine *Engine) withMergeGateMetadata(ctx context.Context, report Report, base string, plan MergeGateExecutionPlan) Report {
-	if report.BehaviorReview == nil {
-		report = withBehaviorReview(report, plan.BehaviorReview.status)
-	}
 	report = engine.withReliabilityReminder(report, plan.Selection.Candidate)
 	if plan.FirstAdoption {
 		report.Notes = append(report.Notes, firstAdoptionMergeGateReason(plan.BaseConfigurationPath, plan.Selection.Base))
@@ -266,7 +200,7 @@ func (engine *Engine) mergeGateBaseExecutionPlan(base string) (MergeGateExecutio
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
-	baseConfiguration, err := engine.behaviorReviewConfigAt(selection.Base)
+	_, baseConfigPath, baseConfigPresent, err := engine.configFileAt(selection.Base)
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
@@ -274,21 +208,41 @@ func (engine *Engine) mergeGateBaseExecutionPlan(base string) (MergeGateExecutio
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
-	if !baseConfiguration.Present {
+	if !baseConfigPresent {
 		mergeDecision.Level = testpolicy.MergeLevelFull
-		mergeDecision.Reasons = []string{firstAdoptionMergeGateReason(baseConfiguration.Path, selection.Base)}
-	}
-	behaviorDecision, err := engine.behaviorReviewDecisionWithBaseConfiguration(
-		context.Background(), selection, BehaviorReviewMerge, baseConfiguration.Config,
-	)
-	if err != nil {
-		return MergeGateExecutionPlan{}, err
+		mergeDecision.Reasons = []string{firstAdoptionMergeGateReason(baseConfigPath, selection.Base)}
 	}
 	plan := MergeGateExecutionPlan{
-		Level: mergeDecision.Level, Reasons: append([]string{}, mergeDecision.Reasons...), Selection: selection, BehaviorReview: behaviorDecision,
-		FirstAdoption: !baseConfiguration.Present, BaseConfigurationPath: baseConfiguration.Path,
+		Level: mergeDecision.Level, Reasons: append([]string{}, mergeDecision.Reasons...), Selection: selection,
+		FirstAdoption: !baseConfigPresent, BaseConfigurationPath: baseConfigPath,
 	}
 	return plan, nil
+}
+
+func (engine *Engine) configFileAt(base string) ([]byte, string, bool, error) {
+	configPath := engine.Repository.Config.ConfigPath
+	if configPath == "" {
+		configPath = policy.ConfigFilename
+	}
+	if filepath.IsAbs(configPath) {
+		if resolved, resolveErr := filepath.EvalSymlinks(configPath); resolveErr == nil {
+			configPath = resolved
+		}
+		relative, err := filepath.Rel(engine.Repository.Root, configPath)
+		if err != nil {
+			return nil, "", false, fmt.Errorf("resolve base configuration: %w", err)
+		}
+		configPath = relative
+	}
+	normalized, err := engine.Repository.NormalizePath(configPath)
+	if err != nil {
+		return nil, "", false, fmt.Errorf("resolve base configuration: %w", err)
+	}
+	data, present, err := engine.Repository.ReadRegularFileAt(base, normalized)
+	if err != nil {
+		return nil, "", false, fmt.Errorf("read base configuration: %w", err)
+	}
+	return data, normalized, present, nil
 }
 
 func firstAdoptionMergeGateReason(path, base string) string {
@@ -297,10 +251,6 @@ func firstAdoptionMergeGateReason(path, base string) string {
 
 func (engine *Engine) planDocumentationMergeGateExecution(plan MergeGateExecutionPlan) (MergeGateExecutionPlan, error) {
 	tests, err := testpolicy.BuildPlan(engine.Repository, testpolicy.Request{Changed: plan.Selection})
-	if err != nil {
-		return MergeGateExecutionPlan{}, err
-	}
-	tests, err = engine.forceBehaviorReviewSuites(tests, plan.BehaviorReview)
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
@@ -315,10 +265,6 @@ func (engine *Engine) planOrdinaryMergeGateExecution(plan MergeGateExecutionPlan
 		return MergeGateExecutionPlan{}, err
 	}
 	tests, err := testpolicy.BuildPlan(engine.Repository, request)
-	if err != nil {
-		return MergeGateExecutionPlan{}, err
-	}
-	tests, err = engine.forceBehaviorReviewSuites(tests, plan.BehaviorReview)
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
@@ -401,96 +347,6 @@ func mergeGateSuiteCommands(repo repository.Repository, suites []policy.TestSuit
 		result = append(result, MergeGateExecutionCommand{Category: gaterun.OrdinaryTest, Kind: suite.Kind, Scope: suite.Scope, Cost: suite.Cost, Command: testpolicy.SuiteCommand(repo, suite)})
 	}
 	return result
-}
-
-func (engine *Engine) forceBehaviorReviewSuites(plan testpolicy.Plan, decision behaviorReviewDecision) (testpolicy.Plan, error) {
-	if !decision.required || len(decision.requiredSuites) == 0 {
-		return plan, nil
-	}
-	configured := behaviorReviewConfiguredSuites(engine.Repository.Config.Tests.Suites)
-	if err := validateBaseBehaviorReviewSuites(configured, decision.baseSelectedSuites); err != nil {
-		return testpolicy.Plan{}, err
-	}
-	selected, err := forceBehaviorReviewSuites(plan.Suites, decision.requiredSuites, configured)
-	if err != nil {
-		return testpolicy.Plan{}, err
-	}
-	plan.Suites = selected
-	if len(plan.Aggregations) > 0 {
-		requiredSet := map[string]bool{}
-		for _, name := range decision.requiredSuites {
-			requiredSet[name] = true
-		}
-		kept := plan.Aggregations[:0]
-		for _, aggregation := range plan.Aggregations {
-			if !requiredSet[aggregation.Suite] {
-				kept = append(kept, aggregation)
-			}
-		}
-		plan.Aggregations = kept
-	}
-	return plan, nil
-}
-
-func behaviorReviewConfiguredSuites(suites []policy.TestSuite) map[string]policy.TestSuite {
-	configured := make(map[string]policy.TestSuite, len(suites))
-	for _, suite := range suites {
-		configured[suite.Name] = suite
-	}
-	return configured
-}
-
-func validateBaseBehaviorReviewSuites(configured map[string]policy.TestSuite, baseSuites []policy.TestSuite) error {
-	for _, baseSuite := range baseSuites {
-		candidateSuite, err := configuredBehaviorReviewSuite(configured, baseSuite.Name)
-		if err != nil {
-			return err
-		}
-		if !sameTestSuiteSemantics(candidateSuite, baseSuite) {
-			return fmt.Errorf("selected behavior review suite %q no longer matches its base-selected definition", baseSuite.Name)
-		}
-	}
-	return nil
-}
-
-func configuredBehaviorReviewSuite(configured map[string]policy.TestSuite, name string) (policy.TestSuite, error) {
-	suite, found := configured[name]
-	if !found {
-		return policy.TestSuite{}, fmt.Errorf("selected behavior review suite %q is unavailable in the candidate configuration", name)
-	}
-	if !policy.BehaviorReviewSuiteAllowed(suite) {
-		return policy.TestSuite{}, fmt.Errorf("selected behavior review suite %q is ineligible in the candidate configuration", name)
-	}
-	return suite, nil
-}
-
-func forceBehaviorReviewSuites(existing []policy.TestSuite, required []string, configured map[string]policy.TestSuite) ([]policy.TestSuite, error) {
-	selected, seen := uniqueBehaviorReviewSuites(existing, len(required))
-	for _, name := range required {
-		suite, err := configuredBehaviorReviewSuite(configured, name)
-		if err != nil {
-			return nil, err
-		}
-		if seen[name] {
-			continue
-		}
-		seen[name] = true
-		selected = append(selected, suite)
-	}
-	return selected, nil
-}
-
-func uniqueBehaviorReviewSuites(suites []policy.TestSuite, additional int) ([]policy.TestSuite, map[string]bool) {
-	selected := make([]policy.TestSuite, 0, len(suites)+additional)
-	seen := map[string]bool{}
-	for _, suite := range suites {
-		if seen[suite.Name] {
-			continue
-		}
-		seen[suite.Name] = true
-		selected = append(selected, suite)
-	}
-	return selected, seen
 }
 
 type mergeGatePlannedRunner struct {

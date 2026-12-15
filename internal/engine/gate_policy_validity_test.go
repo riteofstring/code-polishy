@@ -22,7 +22,7 @@ func TestGatePolicyExpiryInvalidatesTheStoredPassedIdentity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			identity, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", head, head, "documentation", nil, testGateRunBehaviorReview(), nil)
+			identity, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", head, head, "documentation", nil, nil)
 			if err != nil || identity.PolicyValiditySHA256 == "" {
 				t.Fatalf("gate did not bind current policy validity: %+v, error=%v", identity, err)
 			}
@@ -30,7 +30,7 @@ func TestGatePolicyExpiryInvalidatesTheStoredPassedIdentity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed, BehaviorReview: identity.BehaviorReview}); err != nil {
+			if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed}); err != nil {
 				t.Fatal(err)
 			}
 			sameDay := identity
@@ -56,7 +56,7 @@ func TestPolicyExpiryDuringGatePreventsAcceptanceAndReuse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	identity, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", head, head, "documentation", nil, testGateRunBehaviorReview(), nil)
+	identity, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", head, head, "documentation", nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

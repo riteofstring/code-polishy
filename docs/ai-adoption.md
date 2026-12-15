@@ -337,21 +337,16 @@ configuration, while original intent capture needs a clean committed base.
    wrappers, and report ignore rules. Commit only these policy bootstrap files,
    stating in the commit message that adoption coverage and verification remain
    incomplete. This commit does not assert a green doctor or gate.
-4. Discover scoped rationale and review requirements with
+4. Discover scoped rationale and handoffs with
    `./code-polishyw design-context --files PATH... --situation adoption`.
-   If review requires intent, use
-   `behavior-review capture-intent --intent-file -` at the clean
-   bootstrap base and supply the exact original caller request. Do not fabricate a correction or claim capture at the unmanaged
-   base. Optional review needs no intent journal. If a required merge review
-   will use an upstream target, establish the bootstrap as that target's base
-   before implementation; pushing remains a separately authorized action.
+   Record `git rev-parse HEAD` once as the bootstrap task base; pushing remains
+   a separately authorized action.
 5. Read the returned design context, inspect existing rationale for unmapped
    work, then complete the configuration and source repairs below. Refresh
    design-context when ownership or design mappings change. Complete all final
-   coverage and verification requirements. The bootstrap is the governed task
-   and review base; keep it separate from implementation commits. Its review
-   receipt cannot satisfy a gate against an earlier unmanaged base. Retain the
-   original commit for inspection of the complete adoption diff.
+   coverage and verification requirements. Keep the bootstrap commit separate
+   from implementation commits and retain the original commit for inspection of
+   the complete adoption diff.
 
 For an existing managed repository, follow the ordinary conditional-context
 workflow. Optional context needs no bootstrap commit, stash or clean checkout.

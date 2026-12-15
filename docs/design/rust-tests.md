@@ -22,7 +22,7 @@ or test target. Both commands are declared in the gate plan. The view retains th
 writable Cargo cache and target directory; metadata must report that exact target.
 Changing an external ancestor workspace cannot be hidden by an unchanged cached
 receipt or by moving execution into a temporary directory. Failed preparation
-cannot become an assertion failure or regression-proof red result. Candidate
+cannot become an assertion failure. Candidate
 retries revalidate the workspace and retain their prerequisite command logs.
 
 The pinned Nextest runner supplies unit and integration outcomes. Each attempt
@@ -82,10 +82,10 @@ one example; an empty or wholly ignored run fails.
 
 Ordinary example failures, including examples that fail to compile unexpectedly,
 are doctest failures. A crate/build-script compilation failure has no successful
-Cargo build and cannot establish a regression-proof red result. Truncated,
+Cargo build. Truncated,
 partial or inconsistent output, cancellation, timeout and artifact failures
 remain operational outcomes. The original Cargo exit is retained. Direct tests,
-gate execution, regression proofs and receipt reuse share the adapter and fresh
+gate execution, and receipt reuse share the adapter and fresh
 artifact boundary. Capturing output cannot replace a previous attempt's report.
 
 This contract follows the pinned

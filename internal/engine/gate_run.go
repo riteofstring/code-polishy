@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
 	"github.com/riteofstring/code-polishy/internal/gaterun"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/release"
@@ -32,8 +31,6 @@ type gateRunController struct {
 	candidate                string
 	requestedBase            string
 	workingTreeCandidate     bool
-	behaviorReview           gaterun.BehaviorReview
-	behaviorStatus           BehaviorReviewStatus
 	artifactExecution        *testartifact.Execution
 	alreadyPassed            *gaterun.Report
 	alreadyPassedPath        string
@@ -72,13 +69,12 @@ type gateRetryRunner struct {
 	parent *gateArtifactRunner
 }
 
-func newGateRunController(engine *Engine, gate gaterun.GateKind, requestedBase, exactBase, candidate, level string, commands []MergeGateExecutionCommand, behaviorStatus BehaviorReviewStatus, resume bool) (*gateRunController, error) {
-	behaviorReview := gaterunBehaviorReview(behaviorStatus)
+func newGateRunController(engine *Engine, gate gaterun.GateKind, requestedBase, exactBase, candidate, level string, commands []MergeGateExecutionCommand, resume bool) (*gateRunController, error) {
 	receipts, err := gateTestReceiptController(engine, commands)
 	if err != nil {
 		return nil, err
 	}
-	identity, err := gateRunIdentity(engine, gate, requestedBase, exactBase, candidate, level, commands, behaviorReview, receipts)
+	identity, err := gateRunIdentity(engine, gate, requestedBase, exactBase, candidate, level, commands, receipts)
 	if err != nil {
 		return nil, err
 	}
@@ -90,8 +86,8 @@ func newGateRunController(engine *Engine, gate gaterun.GateKind, requestedBase, 
 				return nil, pathErr
 			}
 			return &gateRunController{
-				candidate: candidate, requestedBase: requestedBase, behaviorReview: behaviorReview,
-				behaviorStatus: cloneBehaviorReviewStatus(behaviorStatus), alreadyPassed: &prior, alreadyPassedPath: path,
+				candidate: candidate, requestedBase: requestedBase,
+				alreadyPassed: &prior, alreadyPassedPath: path,
 				gitEvidenceSHA256:        identity.GitEvidenceSHA256,
 				policyValiditySHA256:     identity.PolicyValiditySHA256,
 				pythonReachabilitySHA256: identity.PythonReachabilitySHA256,
@@ -113,7 +109,6 @@ func newGateRunController(engine *Engine, gate gaterun.GateKind, requestedBase, 
 	commandRunner := newGateArtifactRunner(engine, run, commands, reusable, artifactExecution, receipts)
 	return &gateRunController{
 		run: run, runner: commandRunner, candidate: candidate, requestedBase: requestedBase,
-		behaviorReview: behaviorReview, behaviorStatus: cloneBehaviorReviewStatus(behaviorStatus),
 		gitEvidenceSHA256:        identity.GitEvidenceSHA256,
 		policyValiditySHA256:     identity.PolicyValiditySHA256,
 		pythonReachabilitySHA256: identity.PythonReachabilitySHA256,
@@ -258,7 +253,7 @@ func workingTreeCandidateDigest(root string, selection repository.Selection) (st
 	return gaterun.ContentSHA256(payload), nil
 }
 
-func gateRunIdentity(engine *Engine, gate gaterun.GateKind, requestedBase, exactBase, candidate, level string, commands []MergeGateExecutionCommand, behaviorReview gaterun.BehaviorReview, receipts *testReceiptController) (gaterun.Identity, error) {
+func gateRunIdentity(engine *Engine, gate gaterun.GateKind, requestedBase, exactBase, candidate, level string, commands []MergeGateExecutionCommand, receipts *testReceiptController) (gaterun.Identity, error) {
 	gitEvidenceDigest, pythonReachabilityDigest, err := engine.gateEvidenceIdentities()
 	if err != nil {
 		return gaterun.Identity{}, err
@@ -309,7 +304,7 @@ func gateRunIdentity(engine *Engine, gate gaterun.GateKind, requestedBase, exact
 		Gate: gate, RequestedBase: requestedBase, ExactBase: exactBase, Candidate: candidate, PolicyLevel: level,
 		Release: releaseIdentity, ConfigurationSHA256: configurationDigest,
 		Platform: gaterun.Platform{OS: runtime.GOOS, Arch: runtime.GOARCH}, Commands: specifications,
-		Environment: environment, AmbientEnvironment: ambient, BehaviorReview: behaviorReview,
+		Environment: environment, AmbientEnvironment: ambient,
 		GitEvidenceSHA256:        gitEvidenceDigest,
 		PythonReachabilitySHA256: pythonReachabilityDigest,
 		PolicyValiditySHA256:     gatePolicyValiditySHA256(engine.Repository.Config, time.Now()),
@@ -344,43 +339,6 @@ func gateRunArtifactSpecs(artifacts []policy.TestArtifact) []gaterun.ArtifactSpe
 		result[index] = gaterun.ArtifactSpec{Path: artifact.Path, Type: artifact.Type, Required: artifact.Required}
 	}
 	return result
-}
-
-func gateBehaviorProofCommands(plan behaviorreview.GateReplayPlan) ([]MergeGateExecutionCommand, error) {
-	if len(plan.Proofs) == 0 {
-		return []MergeGateExecutionCommand{}, nil
-	}
-	encoded, err := json.Marshal(plan)
-	if err != nil {
-		return nil, fmt.Errorf("encode behavior proof replay plan: %w", err)
-	}
-	modules := []string{}
-	paths := []string{}
-	environment := []string{}
-	resources := []string{}
-	timeout := 1
-	for _, proof := range plan.Proofs {
-		for _, command := range append(append([]policy.Command{proof.Baseline, proof.Candidate}, proof.Prerequisites...), proof.Prerequisites...) {
-			modules = append(modules, command.Modules...)
-			paths = append(paths, command.Paths...)
-			environment = append(environment, command.Environment...)
-			resources = append(resources, command.ExclusiveResources...)
-			if timeout < 24*60*60-command.TimeoutSeconds {
-				timeout += command.TimeoutSeconds
-			} else {
-				timeout = 24 * 60 * 60
-			}
-		}
-	}
-	command := policy.Command{
-		Name: "behavior-proof-replay", Provides: []string{"behavior-proof-replay"},
-		Argv: []string{"code-polishy-internal-behavior-proof-replay", string(encoded)}, Cwd: ".",
-		Paths: sortedUniqueStrings(paths), Modules: sortedUniqueStrings(modules),
-		Environment: sortedUniqueStrings(environment), ExclusiveResources: sortedUniqueStrings(resources), TimeoutSeconds: timeout,
-	}
-	return []MergeGateExecutionCommand{{
-		Category: gaterun.BehaviorProof, Kind: "behavior-proof", Scope: "repository", Cost: "standard", Command: command,
-	}}, nil
 }
 
 func (controller *gateRunController) finalize(engine *Engine, report Report, gateErr error) (Report, error) {
@@ -484,17 +442,13 @@ func (controller *gateRunController) finalizeArtifact(status gaterun.RunStatus, 
 }
 
 func (controller *gateRunController) finalizeOptions(status gaterun.RunStatus, report Report) gaterun.FinalizeOptions {
-	behaviorReview := controller.behaviorReview
-	if report.BehaviorReview != nil {
-		behaviorReview = gaterunBehaviorReview(*report.BehaviorReview)
-	}
 	return gaterun.FinalizeOptions{
 		SourceDependencyGraph: report.SourceDependencyGraph,
 		Security:              report.Security,
 		Status:                status, Findings: report.Findings, TestEvidence: gateRunTestEvidence(report.TestCommands),
 		Suppressed: report.Suppressed, Assessed: report.Assessed, ReleaseAges: report.ReleaseAges,
 		Notes: append([]string{}, report.Notes...), TestDiagnostics: gateRunTestDiagnostics(report.TestDiagnostics),
-		SuiteSatisfactions: gateRunSuiteSatisfactions(report.TestAggregations), BehaviorReview: behaviorReview,
+		SuiteSatisfactions: gateRunSuiteSatisfactions(report.TestAggregations),
 	}
 }
 

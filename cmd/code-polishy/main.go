@@ -39,14 +39,7 @@ Commands:
   gate
   checkpoint-gate --base REF
   merge-gate --base REF [--resume]
-  behavior-review capture-intent --intent-file PATH|- [--feature NAME...] [--format human|json]
-  behavior-review cleanup [--format human|json]
-  behavior-review require --base REF --feature NAME...
-  behavior-review status --base REF [--format human|json]
-  behavior-review prepare --base REF
-  behavior-review finalize --base REF
   architecture-review <status|prepare|finalize> --base REF
-  regression-proof --base REF --suite NAME --evidence PATH... --id ID [--red-exit STATUS]
   test [--changed [--base REF]|--recommended [--base REF]|--all|--supplemental [--resume]|--module NAME...|--suite NAME...]
   test-levels [--base REF]
   test-receipts export --output PATH
@@ -170,7 +163,6 @@ func printOperationalReportHeaders(output io.Writer, report engine.Report, verbo
 	if report.CheckpointPolicy != nil {
 		printCheckpointPolicyForMode(output, report.CheckpointPolicy, verbose)
 	}
-	printBehaviorReview(output, report.BehaviorReview, verbose)
 }
 
 func handleMetaCommand(invocation invocation) (int, bool) {
@@ -387,9 +379,7 @@ func commandHandlers() map[string]commandHandler {
 		"gate":                handleGate,
 		"checkpoint-gate":     handleCheckpointGate,
 		"merge-gate":          handleMergeGate,
-		"behavior-review":     handleBehaviorReview,
 		"architecture-review": handleArchitectureReview,
-		"regression-proof":    handleRegressionProof,
 		"check":               handleCheck,
 		"architecture":        handleSelectionCommand("architecture"),
 		"format":              handleSelectionCommand("format"),
@@ -829,7 +819,6 @@ func printReportHeaders(output io.Writer, report engine.Report, verbose bool) {
 	if report.CheckpointPolicy != nil {
 		printCheckpointPolicyForMode(output, report.CheckpointPolicy, verbose)
 	}
-	printBehaviorReview(output, report.BehaviorReview, verbose)
 	if report.GateRunPolicy != nil {
 		printGateRunPolicy(output, report.GateRunPolicy)
 	}

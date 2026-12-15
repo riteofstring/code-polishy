@@ -8,11 +8,8 @@ import (
 const ConfigVersion = 4
 
 const (
-	BehaviorReviewOnRequest  = "on-request"
-	BehaviorReviewMerge      = "merge"
-	BehaviorReviewCheckpoint = "checkpoint"
-	FinalGateOwnerLocal      = "local"
-	FinalGateOwnerCI         = "ci"
+	FinalGateOwnerLocal = "local"
+	FinalGateOwnerCI    = "ci"
 
 	ConfigFilename = ".code-polishy.json"
 
@@ -98,10 +95,9 @@ type PackDependencyRule struct {
 }
 
 type Verification struct {
-	BehaviorReview     *BehaviorReviewPolicy `json:"behaviorReview,omitempty"`
-	MergeGate          *MergeGate            `json:"mergeGate,omitempty"`
-	TrustedMergeTarget string                `json:"trustedMergeTarget,omitempty"`
-	FinalGateOwner     string                `json:"finalGateOwner,omitempty"`
+	MergeGate          *MergeGate `json:"mergeGate,omitempty"`
+	TrustedMergeTarget string     `json:"trustedMergeTarget,omitempty"`
+	FinalGateOwner     string     `json:"finalGateOwner,omitempty"`
 }
 
 func (verification Verification) EffectiveFinalGateOwner() string {
@@ -109,28 +105,6 @@ func (verification Verification) EffectiveFinalGateOwner() string {
 		return FinalGateOwnerLocal
 	}
 	return verification.FinalGateOwner
-}
-
-type BehaviorReviewPolicy struct {
-	DefaultRequiredAt string                  `json:"defaultRequiredAt,omitempty"`
-	Features          []BehaviorReviewFeature `json:"features,omitempty"`
-}
-
-func (policy BehaviorReviewPolicy) EffectiveRequiredAt(feature BehaviorReviewFeature) string {
-	if feature.RequiredAt == "" {
-		return policy.DefaultRequiredAt
-	}
-	return feature.RequiredAt
-}
-
-type BehaviorReviewFeature struct {
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
-	Aliases     []string `json:"aliases,omitempty"`
-	Modules     []string `json:"modules,omitempty"`
-	Paths       []string `json:"paths,omitempty"`
-	Suites      []string `json:"suites"`
-	RequiredAt  string   `json:"requiredAt,omitempty"`
 }
 
 type MergeGate struct {

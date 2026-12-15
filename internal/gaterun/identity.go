@@ -70,7 +70,6 @@ func identityFromInput(input IdentityInput) (Identity, error) {
 		ExactBase: input.ExactBase, Candidate: input.Candidate, PolicyLevel: input.PolicyLevel,
 		Release: input.Release, ConfigurationSHA256: input.ConfigurationSHA256,
 		Platform: input.Platform, Commands: cloneCommands(input.Commands), Environment: environment, AmbientEnvironment: ambient,
-		BehaviorReview:           cloneBehaviorReview(input.BehaviorReview),
 		GitEvidenceSHA256:        input.GitEvidenceSHA256,
 		PolicyValiditySHA256:     input.PolicyValiditySHA256,
 		PythonReachabilitySHA256: input.PythonReachabilitySHA256,
@@ -177,7 +176,7 @@ func validateIdentityContext(identity Identity) error {
 	if !validToken(identity.PolicyLevel) || !validRelease(identity.Release) || !validSHA256(identity.ConfigurationSHA256) || !validPlatform(identity.Platform) {
 		return fmt.Errorf("%w: gate identity policy, release, configuration, or platform is invalid", ErrInvalidInput)
 	}
-	return validateBehaviorReview(identity.BehaviorReview)
+	return nil
 }
 
 func validOptionalSHA256(value string) bool {
@@ -330,7 +329,7 @@ func validGate(gate GateKind) bool {
 
 func validCategory(category CommandCategory) bool {
 	switch category {
-	case OrdinaryTest, Check, Build, SupplyChain, ArtifactSecurity, BehaviorProof:
+	case OrdinaryTest, Check, Build, SupplyChain, ArtifactSecurity:
 		return true
 	default:
 		return false

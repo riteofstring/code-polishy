@@ -339,16 +339,6 @@
       "properties": {
         "protocol": { "const": "repository-context/v1" },
         "designResolution": { "$ref": "#/$defs/designResolution" },
-        "review": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["required", "reason", "selectedFeatures"],
-          "properties": {
-            "required": { "type": "boolean" },
-            "reason": { "type": "string" },
-            "selectedFeatures": { "$ref": "#/$defs/stringArray" }
-          }
-        },
         "situations": { "$ref": "#/$defs/stringArray", "maxItems": 33 },
         "designDocuments": {
           "type": "array",

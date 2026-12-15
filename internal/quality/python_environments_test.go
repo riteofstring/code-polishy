@@ -137,10 +137,6 @@ func TestPythonTypecheckRuntimeCommandsHaveDistinctStableGateIdentities(t *testi
 		Gate: gaterun.MergeGate, RequestedBase: "main", ExactBase: strings.Repeat("a", 40), Candidate: strings.Repeat("b", 40), PolicyLevel: "full",
 		Release: gaterun.ReleaseIdentity{Version: "development", Digest: strings.Repeat("c", 64)}, ConfigurationSHA256: strings.Repeat("d", 64),
 		Platform: gaterun.Platform{OS: "darwin", Arch: "arm64"}, Commands: commands,
-		BehaviorReview: gaterun.BehaviorReview{
-			State: gaterun.BehaviorReviewNotRun, RequiredBoundary: gaterun.BehaviorReviewOnRequest,
-			SelectedFeatures: []gaterun.BehaviorReviewFeatureSelection{}, SelectionDigest: strings.Repeat("1", 64),
-		},
 	})
 	if err != nil {
 		t.Fatalf("nested runtime commands cannot start a gate: %v", err)

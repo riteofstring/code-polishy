@@ -17,7 +17,7 @@ import (
 func TestEveryCommandHelpPageHasCompleteContract(t *testing.T) {
 	publicCommands := []string{
 		"version", "docs", "install-rust", "pack", "agents", "scanner-sign", "scanner-update", "lock", "upgrade", "cleanup", "release-manifest", "change-boundary", "task-session",
-		"check", "gate", "checkpoint-gate", "merge-gate", "behavior-review", "regression-proof",
+		"check", "gate", "checkpoint-gate", "merge-gate",
 		"test", "test-levels", "test-receipts", "verify", "architecture", "supply-chain",
 		"dependency-review", "artifact-security", "doctor", "design-context", "format", "list-files",
 		"architecture-review", "capabilities", "size", "trends",
