@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -93,4 +96,68 @@ func TestSkillPackCLIInspectAndSetupMetaCommand(t *testing.T) {
 		t.Fatalf("unapproved skill-pack setup must fail closed: status=%d stderr=%q", status, stderr)
 	}
 	_ = os.RemoveAll(inspectOut)
+}
+
+func TestUpgradePlanSkillPresetAdvisoryReportsUpdatedPresetOnly(t *testing.T) {
+	incomingRoot := installedRelease(t, strings.Repeat("e", 40))
+	presetJSON := `{
+  "presetVersion": 1,
+  "presets": [
+    {
+      "name": "riteofstring-skills",
+      "defaultSkill": "supervise",
+      "lock": {
+        "name": "riteofstring-skills",
+        "version": "1.3.0",
+        "treeDigest": "` + strings.Repeat("9", 64) + `",
+        "archive": {
+          "url": "https://example.invalid/riteofstring-skills-1.3.0.zip",
+          "sha256": "` + strings.Repeat("8", 64) + `",
+          "size": 1024
+        },
+        "skills": [
+          {"id": "supervise", "canInvokeSiblingSkills": true, "supportsRoutingControl": true, "directInvocation": "supervise"}
+        ]
+      }
+    }
+  ]
+}`
+	writeBehaviorReviewCLIFile(t, incomingRoot, release.SkillPresetPath, presetJSON)
+	manifest, _, err := release.ReadManifest(incomingRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256([]byte(presetJSON))
+	digest := hex.EncodeToString(sum[:])
+	manifest.SkillPresetSHA256 = digest
+	for i := range manifest.Entries {
+		if manifest.Entries[i].Path == release.SkillPresetPath {
+			manifest.Entries[i].SHA256 = digest
+		}
+	}
+	manifest.ContentDigest = release.EntriesDigest(manifest.Entries)
+	manifest.ReleaseDigest = manifest.Identity()
+	encoded, err := json.Marshal(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(incomingRoot, release.ManifestFilename), encoded, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var out bytes.Buffer
+	printSkillPresetUpdateAdvisories(&out, incomingRoot, []release.SkillPackLock{
+		{Name: "riteofstring-skills", Version: "1.2.0", TreeDigest: strings.Repeat("1", 64)},
+	})
+	if !strings.Contains(out.String(), "ADVISORY skill preset update available: riteofstring-skills 1.2.0 -> 1.3.0") {
+		t.Fatalf("expected preset update advisory, got %q", out.String())
+	}
+
+	out.Reset()
+	printSkillPresetUpdateAdvisories(&out, incomingRoot, []release.SkillPackLock{
+		{Name: "riteofstring-skills", Version: "1.3.0", TreeDigest: strings.Repeat("9", 64)},
+	})
+	if out.Len() != 0 {
+		t.Fatalf("expected no advisory when already on latest preset, got %q", out.String())
+	}
 }
