@@ -189,6 +189,15 @@ func validateSkillRuleWhen(config *Config, label string, when SkillRuleWhen) err
 	return nil
 }
 
+func ValidateSkillPhase(phase string) error {
+	switch phase {
+	case SkillPhaseIntake, SkillPhaseWork, SkillPhaseVerify:
+		return nil
+	default:
+		return fmt.Errorf("phase %q must be intake, work, or verify", phase)
+	}
+}
+
 func validateSkillTarget(label, packName, skillID, phase string, declaredPacks map[string]bool) error {
 	if !declaredPacks[packName] {
 		return fmt.Errorf("%s.pack %q is not declared in skills.packs", label, packName)
@@ -196,12 +205,10 @@ func validateSkillTarget(label, packName, skillID, phase string, declaredPacks m
 	if !identifierPattern.MatchString(skillID) {
 		return fmt.Errorf("%s.skill %q must be a lowercase identifier", label, skillID)
 	}
-	switch phase {
-	case SkillPhaseIntake, SkillPhaseWork, SkillPhaseVerify:
-		return nil
-	default:
-		return fmt.Errorf("%s.phase %q must be intake, work, or verify", label, phase)
+	if err := ValidateSkillPhase(phase); err != nil {
+		return fmt.Errorf("%s.%w", label, err)
 	}
+	return nil
 }
 
 func validateSkillPathPattern(pattern string) error {

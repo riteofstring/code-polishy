@@ -182,6 +182,11 @@ func TestSkillPresetsAuthenticatedAgainstReleaseIdentity(t *testing.T) {
 	if _, err := ReadAuthenticatedSkillPresets(repo, dir); err == nil || !strings.Contains(err.Error(), "authenticated release identity") {
 		t.Fatalf("expected altered skill-presets.json rejection, got %v", err)
 	}
+
+	invalidPhase := strings.Replace(fixtureSkillPresets, `"skill": "supervise"`, `"skill": "supervise", "phase": "invalid"`, 1)
+	if _, err := ParseSkillPresetCatalog([]byte(invalidPhase)); err == nil || !strings.Contains(err.Error(), "must be intake, work, or verify") {
+		t.Fatalf("expected invalid starterConfig.default.phase rejection, got %v", err)
+	}
 }
 
 func TestManifestV8IdentityUnchangedByV9SkillPresetField(t *testing.T) {

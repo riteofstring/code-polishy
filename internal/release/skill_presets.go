@@ -80,6 +80,11 @@ func validateSkillPresetStarterConfig(preset SkillPreset) error {
 	if preset.StarterConfig.Default == nil || preset.StarterConfig.Default.Pack != preset.Name || preset.StarterConfig.Default.Skill != preset.DefaultSkill {
 		return fmt.Errorf("%s preset %q starterConfig.default must target %s/%s", SkillPresetPath, preset.Name, preset.Name, preset.DefaultSkill)
 	}
+	if phase := preset.StarterConfig.Default.Phase; phase != "" {
+		if err := policy.ValidateSkillPhase(phase); err != nil {
+			return fmt.Errorf("%s preset %q starterConfig.default.%w", SkillPresetPath, preset.Name, err)
+		}
+	}
 	if len(preset.StarterConfig.Rules) != 0 {
 		return fmt.Errorf("%s preset %q starterConfig.rules must be empty", SkillPresetPath, preset.Name)
 	}
