@@ -108,12 +108,33 @@ func planUpgrade(invocation invocation, arguments []string) int {
 	fmt.Printf("PASS upgrade plan: Code Polishy %s -> %s\n", result.outgoing.CodePolishyVersion, result.incoming.CodePolishyVersion)
 	fmt.Println(capabilityDeltaHuman(result.capability))
 	printUpgradeDiagnosticDelta(os.Stdout, result.diagnostics)
+	printSkillPresetUpdateAdvisories(os.Stdout, result.nextRoot, result.outgoing.SkillPacks)
 	fmt.Printf("PLAN: %s\n", result.planPath)
 	fmt.Printf("NEXT: %s --repo-root %s upgrade apply --plan %s\n", filepath.Join(result.nextRoot, filepath.FromSlash(release.BinaryPath)), invocation.repoRoot, result.planPath)
 	if upgradeDeltaHasNewErrors(result.diagnostics) {
 		fmt.Println("New error diagnostics require cleanup, a new plan, or apply --accept-new-findings.")
 	}
 	return 0
+}
+
+func printSkillPresetUpdateAdvisories(output io.Writer, incomingRoot string, lockedPacks []release.SkillPackLock) {
+	if len(lockedPacks) == 0 || incomingRoot == "" {
+		return
+	}
+	catalog, err := release.ReadAuthenticatedSkillPresets("", incomingRoot)
+	if err != nil {
+		return
+	}
+	for _, locked := range lockedPacks {
+		preset, err := release.FindSkillPreset(catalog, locked.Name)
+		if err != nil {
+			continue
+		}
+		if preset.Lock.Version != locked.Version || preset.Lock.TreeDigest != locked.TreeDigest {
+			fmt.Fprintf(output, "ADVISORY skill preset update available: %s %s -> %s (inspect, complete two-agent audit, update approval, then run skill-pack lock --preset %s)\n",
+				locked.Name, locked.Version, preset.Lock.Version, locked.Name)
+		}
+	}
 }
 
 func runUpgradeHandoff(invocation invocation, arguments []string, root string) int {
@@ -167,6 +188,7 @@ func prepareUpgradePlan(invocation invocation, options upgradePlanOptions) (upgr
 		return upgradePlanningResult{}, err
 	}
 	incoming.Scanner = outgoing.Scanner
+	incoming.SkillPacks = release.CanonicalizeSkillPacks(outgoing.SkillPacks)
 	if bytes.Equal(release.RenderLock(outgoing), release.RenderLock(incoming)) {
 		return upgradePlanningResult{}, errors.New("the upgrade candidate resolves to the repository's current release")
 	}

@@ -3,7 +3,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 function Fail([string]$Message) { [Console]::Error.WriteLine("code-polishyw: $Message"); exit 1 }
-function Show-Usage { Write-Output 'Usage: .\code-polishyw.ps1 setup [--source PATH]'; Write-Output '       .\code-polishyw.ps1 COMMAND [ARG...]' }
+function Show-Usage { Write-Output 'Usage: .\code-polishyw.ps1 setup [--source PATH] [--no-skill-packs]'; Write-Output '       .\code-polishyw.ps1 COMMAND [ARG...]' }
 function Save-Archive([Uri]$Uri, [string]$Path, [long]$ExpectedSize) {
   Add-Type -AssemblyName System.Net.Http
   $Handler = [System.Net.Http.HttpClientHandler]::new()
@@ -90,6 +90,7 @@ if ($Arguments[0] -cne 'setup') {
 }
 
 $Source = ''
+$NoSkillPacks = $false
 $Index = 1
 while ($Index -lt $Arguments.Count) {
   $Argument = $Arguments[$Index]
@@ -100,12 +101,28 @@ while ($Index -lt $Arguments.Count) {
   } elseif ($Argument.StartsWith('--source=', [System.StringComparison]::Ordinal)) {
     $Source = $Argument.Substring(9)
     $Index++
+  } elseif ($Argument -ceq '--no-skill-packs') {
+    $NoSkillPacks = $true
+    $Index++
   } elseif ($Argument -in @('--help', '-h')) {
     Show-Usage
     exit 0
   } else { Fail "unknown setup option: $Argument" }
 }
-if (Test-Ready) { Write-Output "Code Polishy $Version is already ready for this repository."; exit 0 }
+function Invoke-SkillPackSetup {
+  if ($NoSkillPacks) { return }
+  if ($Source) {
+    & $Launcher --repo-root $Repository skill-pack setup --offline
+  } else {
+    & $Launcher --repo-root $Repository skill-pack setup
+  }
+  if ($LASTEXITCODE -ne 0) { Fail 'skill-pack setup failed' }
+}
+if (Test-Ready) {
+  Write-Output "Code Polishy $Version is already ready for this repository."
+  Invoke-SkillPackSetup
+  exit 0
+}
 
 if ($Source) {
   try { $Source = (Resolve-Path -LiteralPath $Source).Path } catch { Fail '--source must name a local checkout' }
@@ -156,3 +173,4 @@ if ($Source) {
 
 if (-not (Test-Ready)) { Fail 'installation completed without making the exact locked release available' }
 Write-Output "Code Polishy $Version is ready for this repository."
+Invoke-SkillPackSetup

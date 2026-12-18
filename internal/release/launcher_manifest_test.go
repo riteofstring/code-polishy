@@ -74,7 +74,12 @@ func historicalManifest(t *testing.T, version int) ([]byte, Manifest) {
 	if version < 6 {
 		manifest.CapabilityCatalogSHA256 = ""
 	}
-	manifest.Tools.Deadcode = ""
+	if version < 9 {
+		manifest.SkillPresetSHA256 = ""
+	}
+	if version < 8 {
+		manifest.Tools.Deadcode = ""
+	}
 	if version < 7 {
 		manifest.Tools.Rust = ""
 		manifest.Tools.Nextest = ""
@@ -131,6 +136,12 @@ func historicalManifestTools(t *testing.T, manifest Manifest) json.RawMessage {
 		Ty: manifest.Tools.Ty, Python: manifest.Tools.Python, Vulture: manifest.Tools.Vulture,
 	}
 	versionFive := manifestToolsV5{manifestToolsV4: versionFour, Packaging: manifest.Tools.Packaging}
+	if manifest.ManifestVersion >= 8 {
+		return render(t, manifestToolsV8{
+			manifestToolsV7: manifestToolsV7{manifestToolsV5: versionFive, Rust: manifest.Tools.Rust, Nextest: manifest.Tools.Nextest},
+			Deadcode:        manifest.Tools.Deadcode,
+		})
+	}
 	if manifest.ManifestVersion >= 7 {
 		return render(t, manifestToolsV7{manifestToolsV5: versionFive, Rust: manifest.Tools.Rust, Nextest: manifest.Tools.Nextest})
 	}

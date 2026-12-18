@@ -183,6 +183,8 @@ func handleCoreMetaCommand(invocation invocation) (int, bool) {
 		return handleDocsMeta(invocation), true
 	case "pack":
 		return handlePackMeta(invocation), true
+	case "skill-pack":
+		return handleSkillPackMeta(invocation), true
 	case "agents":
 		return handleAgentsMeta(invocation), true
 	default:
@@ -310,6 +312,9 @@ func handleAgentsMeta(invocation invocation) int {
 func requireLockedRelease(invocation invocation) (int, bool) {
 	exempt := []string{"scanner-sign", "lock", "upgrade", "install-bundle", "release-manifest", "version", "docs", "pack", "--version", "help", "--help", "-h"}
 	if slices.Contains(exempt, invocation.command) {
+		return 0, true
+	}
+	if invocation.command == "skill-pack" && len(invocation.arguments) > 0 && invocation.arguments[0] == "inspect" {
 		return 0, true
 	}
 	if err := release.RequireLockedRelease(invocation.repoRoot, invocation.policyRoot); err != nil {

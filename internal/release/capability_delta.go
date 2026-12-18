@@ -132,6 +132,7 @@ func sameCapabilityDefinition(before, after CapabilityDefinition) bool {
 
 func sameCapabilityRelease(left, right Lock) bool {
 	left.Scanner, right.Scanner = nil, nil
+	left.SkillPacks, right.SkillPacks = nil, nil
 	return sameCapabilityLock(left, right)
 }
 

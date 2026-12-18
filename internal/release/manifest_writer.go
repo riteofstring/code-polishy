@@ -80,7 +80,29 @@ func composeReleaseManifest(root, sourceRevision string) (Manifest, error) {
 	if err := validateReleaseCapabilityCatalog(root, manifest); err != nil {
 		return Manifest{}, err
 	}
+	if err := validateReleaseSkillPresets(root, manifest); err != nil {
+		return Manifest{}, err
+	}
 	return manifest, nil
+}
+
+func validateReleaseSkillPresets(root string, manifest Manifest) error {
+	handle, err := os.OpenRoot(root)
+	if err != nil {
+		return err
+	}
+	defer handle.Close()
+	data, err := readCapabilityFile(handle, SkillPresetPath, MaximumSkillPresetBytes)
+	if err != nil {
+		return fmt.Errorf("read required release skill presets: %w", err)
+	}
+	if _, err := ParseSkillPresetCatalog(data); err != nil {
+		return err
+	}
+	if capabilityContentSHA256(data) != manifest.SkillPresetSHA256 {
+		return fmt.Errorf("skill presets changed while composing the release")
+	}
+	return nil
 }
 
 func validateReleaseCapabilityCatalog(root string, manifest Manifest) error {
@@ -124,6 +146,9 @@ func newReleaseManifest(version, sourceRevision, host string, pins []string, ent
 	for _, entry := range entries {
 		if entry.Path == CapabilityCatalogPath && entry.Symlink == "" {
 			manifest.CapabilityCatalogSHA256 = entry.SHA256
+		}
+		if entry.Path == SkillPresetPath && entry.Symlink == "" {
+			manifest.SkillPresetSHA256 = entry.SHA256
 		}
 	}
 	manifest.ReleaseDigest = manifest.Identity()

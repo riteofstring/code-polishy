@@ -112,6 +112,7 @@ func historicalUpgradeCLIRelease(t *testing.T, root string) release.Lock {
 	}
 	manifest.ManifestVersion = 6
 	manifest.Tools.Rust, manifest.Tools.Nextest, manifest.Tools.Deadcode = "", "", ""
+	manifest.SkillPresetSHA256 = ""
 	manifest.ReleaseDigest = manifest.Identity()
 	data, err := json.Marshal(manifest)
 	if err != nil {

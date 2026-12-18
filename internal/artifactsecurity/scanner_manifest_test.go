@@ -181,7 +181,12 @@ func scannerFixture(t *testing.T, repo string) string {
 			Ty: "1.0.0", Vulture: "1.0.0", Rust: "1.0.0", Nextest: "1.0.0",
 		},
 		CapabilityCatalogSHA256: strings.Repeat("a", 64),
-		Entries:                 []release.Entry{{Path: release.BinaryPath, SHA256: strings.Repeat("b", 64)}, {Path: release.CapabilityCatalogPath, SHA256: strings.Repeat("a", 64)}},
+		SkillPresetSHA256:       strings.Repeat("c", 64),
+		Entries: []release.Entry{
+			{Path: release.BinaryPath, SHA256: strings.Repeat("b", 64)},
+			{Path: release.CapabilityCatalogPath, SHA256: strings.Repeat("a", 64)},
+			{Path: release.SkillPresetPath, SHA256: strings.Repeat("c", 64)},
+		},
 	}
 	installed.ReleaseDigest = installed.Identity()
 	installed.EntryCount = len(installed.Entries)

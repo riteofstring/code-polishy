@@ -69,6 +69,7 @@ func prepareCapabilityUpgrade(repoRoot, incomingRoot string, root *os.Root, inco
 		return LockUpgradeResult{}, err
 	}
 	incoming.Scanner = outgoing.Scanner
+	incoming.SkillPacks = CanonicalizeSkillPacks(outgoing.SkillPacks)
 	if incoming.Scanner != nil {
 		if _, err := VerifyScannerCompatibility(incomingRoot, incoming.Scanner); err != nil {
 			return LockUpgradeResult{}, err

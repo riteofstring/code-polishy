@@ -23,6 +23,7 @@ type RepositoryContext struct {
 	Situations       []string                               `json:"situations"`
 	DesignDocuments  []repository.ContextDocument           `json:"designDocuments"`
 	Handoffs         []repository.OperationalHandoffContext `json:"handoffs"`
+	Skills           *RepositorySkillsContext               `json:"skills,omitempty"`
 }
 
 func (engine *Engine) DesignContext(request ContextRequest) (Report, error) {
@@ -43,7 +44,11 @@ func (engine *Engine) DesignContext(request ContextRequest) (Report, error) {
 	if err != nil || len(findings) > 0 {
 		return engine.designContextReport(findings), err
 	}
-	context, findings := engine.loadRepositoryContext(resolution, handoffs, situations)
+	skillsContext, skillFindings := engine.resolveSkillContext(selection)
+	if len(skillFindings) > 0 {
+		return engine.designContextReport(skillFindings), nil
+	}
+	context, findings := engine.loadRepositoryContext(resolution, handoffs, situations, skillsContext)
 	report := engine.designContextReport(findings)
 	report.RepositoryContext = context
 	if selection.Requested.Mode != "" {
@@ -87,12 +92,13 @@ func (engine *Engine) contextSelection(request ContextRequest) (repository.Selec
 	return selection, resolution, err
 }
 
-func (engine *Engine) loadRepositoryContext(resolution repository.DesignResolution, handoffs []repository.OperationalHandoffContext, situations []string) (*RepositoryContext, []policy.Finding) {
+func (engine *Engine) loadRepositoryContext(resolution repository.DesignResolution, handoffs []repository.OperationalHandoffContext, situations []string, skills *RepositorySkillsContext) (*RepositoryContext, []policy.Finding) {
 	paths := resolution.DocumentPaths()
 	context := &RepositoryContext{
 		DesignResolution: resolution,
 		Protocol:         "repository-context/v1", Situations: reportArray(situations),
 		DesignDocuments: []repository.ContextDocument{}, Handoffs: reportArray(handoffs),
+		Skills: skills,
 	}
 	if len(paths)+len(handoffs) > 128 {
 		return nil, []policy.Finding{contextDocumentFinding("context", "selected context exceeds 128 documents")}
@@ -115,6 +121,12 @@ func (engine *Engine) loadRepositoryContext(resolution repository.DesignResoluti
 	data, err := json.Marshal(resolution)
 	if err != nil || len(data)+bytes > repository.MaximumContextDocumentSetBytes {
 		return nil, []policy.Finding{contextDocumentFinding("context", "design context metadata exceeds the remaining byte boundary or cannot be serialized")}
+	}
+	if skills != nil {
+		skillsData, err := json.Marshal(skills)
+		if err != nil || len(data)+len(skillsData)+bytes > repository.MaximumContextDocumentSetBytes {
+			return nil, []policy.Finding{contextDocumentFinding("context", "skill context metadata exceeds the remaining byte boundary or cannot be serialized")}
+		}
 	}
 	return context, nil
 }

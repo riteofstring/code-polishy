@@ -23,8 +23,8 @@
   evidence. Never hash local state for change detection, mirror an authoritative
   digest, or rehash within one trusted operation.
 - Add compatibility, migration, or transitional code only on explicit request.
-- Retrieve missing rationale and handoffs with `design-context`. Record HEAD
-  once; follow `agent-workflows`.
+- Retrieve missing rationale, handoffs, and skills with `design-context`; read
+  returned paths. Record HEAD once; follow `agent-workflows`.
 - Honor `quality.allowComments`: when false, omit prose comments and docstrings
   from governed handwritten source; when true, preserve useful accurate comments
   and add only what code cannot convey. Put non-local rationale in mapped design
