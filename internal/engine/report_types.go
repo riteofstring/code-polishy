@@ -2,7 +2,7 @@ package engine
 
 import (
 	"github.com/riteofstring/code-polishy/internal/architecture/sourcegraph"
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
+	"github.com/riteofstring/code-polishy/internal/architecturereview"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/repository"
 	"github.com/riteofstring/code-polishy/internal/supplychain"
@@ -10,40 +10,39 @@ import (
 )
 
 type Report struct {
-	Schema                  string                                    `json:"$schema"`
-	Protocol                string                                    `json:"protocol"`
-	Command                 string                                    `json:"command"`
-	ReportPath              string                                    `json:"reportPath"`
-	Execution               *ExecutionTelemetry                       `json:"execution,omitempty"`
-	RequestedSelection      *repository.RequestedSelection            `json:"requestedSelection,omitempty"`
-	AnalysisContext         []AnalysisContext                         `json:"analysisContext"`
-	RepositoryContext       *RepositoryContext                        `json:"repositoryContext,omitempty"`
-	RepositorySize          *repository.SizeAnalysis                  `json:"repositorySize,omitempty"`
-	RepositoryTrends        *RepositoryTrends                         `json:"repositoryTrends,omitempty"`
-	SourceDependencyGraph   *sourcegraph.Graph                        `json:"sourceDependencyGraph,omitempty"`
-	ArchitectureReview      *behaviorreview.ArchitectureReviewStatus  `json:"architectureReview,omitempty"`
-	ArchitecturePreparation *behaviorreview.ArchitecturePrepareResult `json:"architecturePreparation,omitempty"`
-	Summary                 ReportSummary                             `json:"summary"`
-	Formatting              *FormatOutcome                            `json:"formatting,omitempty"`
-	Display                 *ReportDisplay                            `json:"display,omitempty"`
-	BehaviorReview          *BehaviorReviewStatus                     `json:"behaviorReview,omitempty"`
-	MergePolicy             *MergePolicy                              `json:"mergePolicy,omitempty"`
-	CheckpointPolicy        *CheckpointPolicy                         `json:"checkpointPolicy,omitempty"`
-	GateRunPolicy           *GateRunPolicy                            `json:"gateRunPolicy,omitempty"`
-	ChangeBoundary          *ChangeBoundary                           `json:"changeBoundary,omitempty"`
-	ChangedTestScope        *ChangedTestScope                         `json:"changedTestScope,omitempty"`
-	ReliabilityReminder     *ReliabilityReminder                      `json:"reliabilityReminder,omitempty"`
-	TestCommands            []TestCommandEvidence                     `json:"testCommands"`
-	TestDiagnostics         []TestFailureDiagnostic                   `json:"testDiagnostics"`
-	TestAggregations        []testpolicy.SuiteAggregation             `json:"testAggregations"`
-	Findings                []policy.Finding                          `json:"findings"`
-	Suppressed              []policy.Suppressed                       `json:"suppressed"`
-	Assessed                []policy.AssessedVulnerability            `json:"vulnerabilityAssessments"`
-	ReleaseAges             []policy.AssessedReleaseAge               `json:"releaseAgeAssessments"`
-	GitEvidence             []supplychain.GitEvidenceReceipt          `json:"gitEvidence,omitempty"`
-	Security                *policy.SecurityVerification              `json:"security,omitempty"`
-	Tables                  []Table                                   `json:"tables"`
-	Notes                   []string                                  `json:"notes"`
+	Schema                  string                                        `json:"$schema"`
+	Protocol                string                                        `json:"protocol"`
+	Command                 string                                        `json:"command"`
+	ReportPath              string                                        `json:"reportPath"`
+	Execution               *ExecutionTelemetry                           `json:"execution,omitempty"`
+	RequestedSelection      *repository.RequestedSelection                `json:"requestedSelection,omitempty"`
+	AnalysisContext         []AnalysisContext                             `json:"analysisContext"`
+	RepositoryContext       *RepositoryContext                            `json:"repositoryContext,omitempty"`
+	RepositorySize          *repository.SizeAnalysis                      `json:"repositorySize,omitempty"`
+	RepositoryTrends        *RepositoryTrends                             `json:"repositoryTrends,omitempty"`
+	SourceDependencyGraph   *sourcegraph.Graph                            `json:"sourceDependencyGraph,omitempty"`
+	ArchitectureReview      *architecturereview.ArchitectureReviewStatus  `json:"architectureReview,omitempty"`
+	ArchitecturePreparation *architecturereview.ArchitecturePrepareResult `json:"architecturePreparation,omitempty"`
+	Summary                 ReportSummary                                 `json:"summary"`
+	Formatting              *FormatOutcome                                `json:"formatting,omitempty"`
+	Display                 *ReportDisplay                                `json:"display,omitempty"`
+	MergePolicy             *MergePolicy                                  `json:"mergePolicy,omitempty"`
+	CheckpointPolicy        *CheckpointPolicy                             `json:"checkpointPolicy,omitempty"`
+	GateRunPolicy           *GateRunPolicy                                `json:"gateRunPolicy,omitempty"`
+	ChangeBoundary          *ChangeBoundary                               `json:"changeBoundary,omitempty"`
+	ChangedTestScope        *ChangedTestScope                             `json:"changedTestScope,omitempty"`
+	ReliabilityReminder     *ReliabilityReminder                          `json:"reliabilityReminder,omitempty"`
+	TestCommands            []TestCommandEvidence                         `json:"testCommands"`
+	TestDiagnostics         []TestFailureDiagnostic                       `json:"testDiagnostics"`
+	TestAggregations        []testpolicy.SuiteAggregation                 `json:"testAggregations"`
+	Findings                []policy.Finding                              `json:"findings"`
+	Suppressed              []policy.Suppressed                           `json:"suppressed"`
+	Assessed                []policy.AssessedVulnerability                `json:"vulnerabilityAssessments"`
+	ReleaseAges             []policy.AssessedReleaseAge                   `json:"releaseAgeAssessments"`
+	GitEvidence             []supplychain.GitEvidenceReceipt              `json:"gitEvidence,omitempty"`
+	Security                *policy.SecurityVerification                  `json:"security,omitempty"`
+	Tables                  []Table                                       `json:"tables"`
+	Notes                   []string                                      `json:"notes"`
 }
 
 type ExecutionTelemetry struct {

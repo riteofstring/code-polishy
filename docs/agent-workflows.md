@@ -9,22 +9,16 @@ Read the conditional procedures only when their stated trigger applies.
 ## Start and complete ordinary work
 
 1. Use the caller's checkout and preserve unrelated changes. Read-only questions
-   need no intent capture, task session, or tests. Answer capability, footprint,
+   need no task session or tests. Answer capability, footprint,
    and quality-trend questions with `capabilities --query "QUERY"`,
    `size [--base MERGE_TARGET]`, and `trends [--since DATE] [--branch NAME]`.
-2. Retain the applicable workflow, review requirements and design context while
+2. Retain the applicable workflow and design context while
    release, policy, scope, mappings and relevant documents remain unchanged.
-   Retrieve missing scoped rationale and review requirements with
+   Retrieve missing scoped rationale and handoffs with
    `./code-polishyw design-context --files PATH...` or repeated `--module NAME`.
    Use repeatable `--new-path PATH` for intentional creation, alone or with
    `--files`; do not create placeholders or select the repository to obtain context.
-3. When policy or an explicitly requested feature selects review, capture the
-   exact request with `behavior-review capture-intent --intent-file -` at a clean
-   task base before edits. Add `--feature` only for exact caller-requested
-   features, never to restate policy-selected features. Never recapture an
-   already captured request. Optional work needs no journal, task identifier,
-   clean checkout or acknowledgement.
-   Record `git rev-parse HEAD` once when a task base is needed for changed-scope
+3. Record `git rev-parse HEAD` once when a task base is needed for changed-scope
    verification. HEAD does not certify a clean candidate; existing dirty changes
    remain visible. Read selected rationale and handoffs, refreshing only context
    that changed or was lost. Missing mappings alone require no maintenance task.
@@ -33,9 +27,8 @@ Read the conditional procedures only when their stated trigger applies.
    `quality.allowComments`. Update mapped rationale when ownership, invariants,
    dependency direction, or consequential tradeoffs change. Mapping gaps alone
    do not block routine edits or require a document for every module.
-5. Verify according to the event table below. Complete any selected review using
-   its conditional procedure. A selected review that lacks intent at the task
-   base must stop and report that missing boundary, not reconstruct the request.
+5. Verify according to the event table below. Complete any requested review using
+   its conditional procedure.
 6. Commit task-owned progress at meaningful milestones, roughly every one to two
    hours during long work. Progress commits may be unfinished or failing; record
    what remains and verification status. Finish required verification and commit
@@ -43,9 +36,8 @@ Read the conditional procedures only when their stated trigger applies.
    uncommitted handoff. Public API cutovers must be coherent at merge or release.
    Push, publish, and pull-request operations require explicit authorization.
 
-Context discovery is read-only and never captures intent or initializes a task.
-Select a behavior feature only by the caller's intended canonical name or exact
-alias. See [task selection and intent](capabilities.md#start-a-task).
+Context discovery is read-only and never initializes a task or runs checks.
+See [task context](capabilities.md#start-a-task).
 
 Python unused-code candidates and generated JavaScript semantic warnings are
 optional advice. These warnings alone require no cleanup, investigation, waiver,
@@ -121,7 +113,6 @@ Treat changes to compatibility metadata as package API changes.
 | Dependency change or advisory investigation (`--situation dependencies`) | `supply-chain`: [dependency updates](policies/supply-chain.md#dependency-updates) and [security decisions](policies/supply-chain.md#dependency-security-decisions)                                                          |
 | Adoption or upgrade (`--situation adoption` or `upgrade`)                | `ai-adoption`: [bootstrap](ai-adoption.md#bootstrap-a-clean-policy-base) and [upgrades](ai-adoption.md#upgrades)                                                                                                            |
 | Release preparation (`--situation release`)                              | `release-checklist`: [release procedure](release-checklist.md)                                                                                                                                                              |
-| Selected behavior review                                                 | `behavior-review`: [intent and corrections](policies/behavior-review.md#bind-a-task-request), then [review and proofs](policies/behavior-review.md#complete-a-selected-review)                                              |
 | Requested agent or architecture review                                   | `agent-reviews`: [review boundaries](agent-reviews.md); `architecture`: [architecture review](policies/architecture.md#architecture-review-workflow)                                                                        |
 | Requested bug review                                                     | `bug-review`: [systematic bug investigation](bug-review.md)                                                                                                                                                                 |
 | Selected reliability reminder                                            | `end-to-end-reliability`: [decision questions](policies/end-to-end-reliability.md)                                                                                                                                          |

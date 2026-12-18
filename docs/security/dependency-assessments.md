@@ -11,7 +11,9 @@ Go HTTP/1 server body-limit applicability reviewed on 2026-11-16 UTC.
 Fast-uri service boundaries and current advisories rechecked on 2026-11-20 UTC;
 the completed Go toolchain early-admission exception was removed that day.
 Cross-spawn Windows command handling and minimatch literal escaping reviewed
-on 2026-12-05 UTC.
+on 2026-12-05 UTC. All retained `not-affected` assessments rechecked unchanged
+on 2026-12-18 UTC (no `go.mod`, `tools/javascript/`, `providers/javascript/`, or
+HTTP server changes).
 Assessment owner: Codex, except the minimatch globparts assessments, which Claude owns.
 
 The vulnerability assessments cover `go.mod`, `tools/javascript/pnpm-lock.yaml`
@@ -626,6 +628,50 @@ The disabled call path justified retaining 1.2.1 during the waiting period.
 The aged fix now removes the advisory without an early admission or replacement
 assessment. Frozen installation keeps scripts disabled. Reassess immediately
 if CSS rule activation, map processing, or configuration authority changes.
+
+## Go 1.26.10 net/http advisories
+
+Three Go standard library advisories published on 2026-12-08 affect `stdlib`
+`v1.26.10` (fixed in `v1.26.12`, which is under the 30-day release-age window):
+
+- [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052), CVE-2026-97047 (high):
+  inefficient HTTP/2 response trailer deduplication in
+  `net/http.*http2responseWriterState.declareTrailer` and
+  `net/http/httputil.ReverseProxy`. Production Code Polishy runs outbound HTTP
+  clients only and registers no HTTP server or reverse proxy (`not-affected`,
+  expires 2027-01-16).
+- [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), CVE-2026-97053 (low):
+  HTTP/2 connection-pool confusion in `net/http.*Client.Do` when an `https://`
+  proxy handles an unencrypted `http://` request followed by an `https://`
+  request to the same host. Production Code Polishy clients issue only `https://`
+  requests and never send plaintext `http://` traffic (`not-affected`, expires
+  2027-03-17).
+- [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051), CVE-2026-97044 (high):
+  excessive CPU consumption during IDNA Punycode conversion of long, untrusted
+  Unicode hostnames in `net/http.*Request.write`. Production Code Polishy
+  clients target fixed ASCII registry, advisory, and release hosts or
+  repository-pinned HTTPS URLs (`not-affected`, expires 2027-01-16).
+
+Retain Go `1.26.10` until `1.26.12` passes the 30-day admission window.
+Reassess immediately if Code Polishy adds an HTTP server, plaintext `http://`
+requests, or untrusted Unicode hostnames.
+
+## Semver range parsing ReDoS
+
+[GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6),
+CVE-2026-137201 (moderate), affects `semver` `7.8.5` (fixed in `7.8.6`) when
+parsing exceptionally long version range strings with repeated `v` or `=`
+characters.
+
+- In `tools/javascript/pnpm-lock.yaml`,
+  [`packages.mjs`](../../tools/javascript/packages.mjs) bounds `peerDependencies`
+  range strings to at most 256 characters before calling `semver.validRange` or
+  `semver.satisfies`, applying the upstream length-bound mitigation. The only
+  other resolved consumer (`@typescript-eslint/typescript-estree`) compares fixed
+  installed compiler versions (`not-affected`, expires 2027-01-16).
+- In `providers/javascript/pnpm-lock.yaml`, `semver` is only a transitive
+  dependency of ESLint, `typescript-estree`, and Volar services comparing fixed
+  tool and compiler versions (`not-affected`, expires 2027-01-16).
 
 ## Verification and limits
 

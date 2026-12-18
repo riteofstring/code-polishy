@@ -46,16 +46,6 @@
       "workflows": ["docs/agent-workflows.md"]
     },
     {
-      "name": "behavior-review",
-      "kind": "command",
-      "description": "Capture selected-review intent, clean up its evidence, and verify requested behavior and final state.",
-      "aliases": ["behavior proof"],
-      "paths": [],
-      "modules": [],
-      "enforcement": ["explicit"],
-      "workflows": ["docs/policies/behavior-review.md"]
-    },
-    {
       "name": "capabilities",
       "kind": "command",
       "description": "Discover release and repository capabilities without activating them.",
@@ -219,16 +209,6 @@
       "modules": [],
       "enforcement": ["explicit"],
       "workflows": ["docs/agent-workflows.md"]
-    },
-    {
-      "name": "regression-proof",
-      "kind": "command",
-      "description": "Record an exact test failure before a change and pass afterward.",
-      "aliases": ["red green proof"],
-      "paths": [],
-      "modules": [],
-      "enforcement": ["explicit"],
-      "workflows": ["docs/policies/behavior-review.md"]
     },
     {
       "name": "release-manifest",

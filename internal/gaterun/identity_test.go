@@ -2,7 +2,6 @@ package gaterun
 
 import (
 	"encoding/json"
-	"errors"
 	"strings"
 	"testing"
 )
@@ -39,15 +38,6 @@ func TestIdentityDigestBindsCommandAndEnvironmentInputs(t *testing.T) {
 		{name: "provider root", mutate: func(value *IdentityInput) { value.Commands[0].Root = "/sealed/pack" }},
 		{name: "provider request", mutate: func(value *IdentityInput) { value.Commands[0].InputSHA256 = ContentSHA256([]byte("request")) }},
 		{name: "category", mutate: func(value *IdentityInput) { value.Commands[0].Category = Check }},
-		{name: "behavior review task selection", mutate: func(value *IdentityInput) {
-			value.BehaviorReview = requiredBehaviorReview("task-request")
-		}},
-		{name: "behavior review selection digest", mutate: func(value *IdentityInput) {
-			value.BehaviorReview.SelectionDigest = strings.Repeat("0", 64)
-		}},
-		{name: "behavior review full candidate", mutate: func(value *IdentityInput) {
-			value.BehaviorReview.FullCandidate = true
-		}},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -63,52 +53,6 @@ func TestIdentityDigestBindsCommandAndEnvironmentInputs(t *testing.T) {
 			}
 			if updatedDigest == digest {
 				t.Fatalf("%s did not change the identity digest", test.name)
-			}
-		})
-	}
-}
-
-func TestIdentityRequiresStrictBehaviorReview(t *testing.T) {
-	input := testIdentityInput([]CommandSpec{testCommand(OrdinaryTest, "unit")})
-	input.BehaviorReview = requiredBehaviorReview("task-request")
-	cases := []struct {
-		name   string
-		mutate func(*BehaviorReview)
-	}{
-		{name: "state", mutate: func(value *BehaviorReview) { value.State = "unknown" }},
-		{name: "boundary", mutate: func(value *BehaviorReview) { value.RequiredBoundary = "later" }},
-		{name: "selection digest", mutate: func(value *BehaviorReview) { value.SelectionDigest = "invalid" }},
-		{name: "missing selections", mutate: func(value *BehaviorReview) { value.SelectedFeatures = nil }},
-		{name: "missing feature reasons", mutate: func(value *BehaviorReview) { value.SelectedFeatures[0].Reasons = []string{} }},
-		{name: "duplicate feature", mutate: func(value *BehaviorReview) {
-			value.SelectedFeatures = append(value.SelectedFeatures, cloneBehaviorReviewFeature(value.SelectedFeatures[0]))
-		}},
-		{name: "unordered feature", mutate: func(value *BehaviorReview) {
-			value.SelectedFeatures = []BehaviorReviewFeatureSelection{
-				{Name: "search", Reasons: []string{"task-request"}},
-				{Name: "checkout", Reasons: []string{"task-request"}},
-			}
-		}},
-		{name: "duplicate reason", mutate: func(value *BehaviorReview) {
-			value.SelectedFeatures[0].Reasons = []string{"task-request", "task-request"}
-		}},
-		{name: "unordered reason", mutate: func(value *BehaviorReview) {
-			value.SelectedFeatures[0].Reasons = []string{"task-request", "base-policy"}
-		}},
-		{name: "required receipt", mutate: func(value *BehaviorReview) {
-			value.ReviewID, value.ReceiptPath = "review-123", behaviorReceiptPath()
-		}},
-		{name: "passed missing receipt", mutate: func(value *BehaviorReview) { value.State = BehaviorReviewPassed }},
-		{name: "failed partial receipt", mutate: func(value *BehaviorReview) {
-			value.State, value.ReviewID = BehaviorReviewFailed, "review-123"
-		}},
-	}
-	for _, test := range cases {
-		t.Run(test.name, func(t *testing.T) {
-			changed := cloneIdentityInput(input)
-			test.mutate(&changed.BehaviorReview)
-			if _, err := NewIdentity(changed); !errors.Is(err, ErrInvalidInput) {
-				t.Fatalf("NewIdentity() error = %v, want invalid input", err)
 			}
 		})
 	}
@@ -174,37 +118,8 @@ func testIdentityInput(commands []CommandSpec) IdentityInput {
 		Gate: MergeGate, RequestedBase: "origin/main", ExactBase: strings.Repeat("a", 40), Candidate: strings.Repeat("b", 40),
 		PolicyLevel: "recommended", Release: ReleaseIdentity{Version: "0.19.0", Digest: strings.Repeat("e", 64)},
 		ConfigurationSHA256: strings.Repeat("f", 64), Platform: Platform{OS: "linux", Arch: "amd64"}, Commands: cloneCommands(commands),
-		Environment: []EnvironmentInput{}, BehaviorReview: notRunBehaviorReview(),
+		Environment: []EnvironmentInput{},
 	}
-}
-
-func notRunBehaviorReview() BehaviorReview {
-	return BehaviorReview{
-		State: BehaviorReviewNotRun, RequiredBoundary: BehaviorReviewOnRequest,
-		SelectedFeatures: []BehaviorReviewFeatureSelection{}, SelectionDigest: strings.Repeat("1", 64),
-	}
-}
-
-func requiredBehaviorReview(reason string) BehaviorReview {
-	return BehaviorReview{
-		State: BehaviorReviewRequired, RequiredBoundary: BehaviorReviewMerge,
-		SelectedFeatures: []BehaviorReviewFeatureSelection{{Name: "checkout", Reasons: []string{reason}}},
-		SelectionDigest:  strings.Repeat("2", 64),
-	}
-}
-
-func passedBehaviorReview() BehaviorReview {
-	review := requiredBehaviorReview("task-request")
-	review.State, review.ReviewID, review.ReceiptPath = BehaviorReviewPassed, "review-123", behaviorReceiptPath()
-	return review
-}
-
-func behaviorReceiptPath() string {
-	return ".code-polishy-reports/behavior-review/receipt.json"
-}
-
-func cloneBehaviorReviewFeature(feature BehaviorReviewFeatureSelection) BehaviorReviewFeatureSelection {
-	return BehaviorReviewFeatureSelection{Name: feature.Name, Reasons: cloneStrings(feature.Reasons)}
 }
 
 func testCommand(category CommandCategory, name string, environment ...string) CommandSpec {
@@ -219,6 +134,5 @@ func cloneIdentityInput(input IdentityInput) IdentityInput {
 	input.Commands = cloneCommands(input.Commands)
 	input.Environment = append([]EnvironmentInput{}, input.Environment...)
 	input.AmbientEnvironment = append([]EnvironmentInput{}, input.AmbientEnvironment...)
-	input.BehaviorReview = cloneBehaviorReview(input.BehaviorReview)
 	return input
 }

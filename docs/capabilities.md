@@ -10,8 +10,8 @@ code-polishy capabilities --query "source validation" --format json
 ```
 
 The inventory includes release commands, selected language packs and their
-capabilities, project and module capabilities, configured checks, and behavior
-review features. Each entry names its source, version or configuration pointer,
+capabilities, project and module capabilities, and configured checks.
+Each entry names its source, version or configuration pointer,
 scope, enforcement boundary, workflow documents, and availability. A missing
 pack or unavailable release catalog stays visible with a reason. A scoped
 check with no matching current source is reported as inapplicable.
@@ -28,17 +28,10 @@ most 1,024 UTF-8 bytes and 16 terms and show at most 20 candidates, with the
 complete matching count. An unfiltered inventory contains at most 2,048 entries;
 its `capabilities/v1` JSON document is bounded to 4 MiB.
 
-Discovery never activates a behavior feature. After the caller identifies a
-feature, pass its exact canonical name or declared alias to a behavior-review
-command. Alias identity uses Unicode NFKC normalization, case folding, and
-whitespace normalization; captures record the canonical feature name. Partial
-matches, descriptions, and query rankings grant no activation.
-
 The command runs no configured checks, tests, repository commands, dependency
-operations, or pack installation. It creates no intent journal or review
-packet. Workflow references identify documents to read; they do not execute
-their instructions. See [Agent Workflows](agent-workflows.md) and
-[Behavior Review](policies/behavior-review.md) for the next selected operation.
+operations, or pack installation. Workflow references identify documents to
+read; they do not execute their instructions. See
+[Agent Workflows](agent-workflows.md) for the next selected operation.
 
 ## Inspect an upgrade
 
@@ -83,7 +76,7 @@ moving a repository that needs later upgrade inspection.
 
 ## Start a task
 
-Retain known rationale and review requirements while release, policy, scope,
+Retain known rationale and handoffs while release, policy, scope,
 mappings and relevant documents remain unchanged. Ordinary work needs no task
 initialization when this context is already available. For missing scoped context:
 
@@ -93,28 +86,14 @@ initialization when this context is already available. For missing scoped contex
 ./code-polishyw design-context --files frontend --new-path frontend/new.ts
 ```
 
-Context discovery returns rationale and the scope's pre-edit review requirement.
-Select an explicit feature only when requested by its canonical name or exact
-alias. Required review needs the exact original request captured at a clean
-base before editing:
-
-```sh
-./code-polishyw behavior-review capture-intent --intent-file -
-```
-
-Add `--feature checkout` only if the caller explicitly requested that configured
-feature. Policy-selected features require no feature operand; they are resolved
-from the applicable policy and scope. Later artifact-affecting corrections use
-the same capture command before acting on them. Optional review needs no journal.
-
 Record `git rev-parse HEAD` once for task-scoped verification. Context lookup
 accepts dirty checkouts and never claims that HEAD certifies uncommitted work.
 Existing files and repeatable `--new-path` operands, or declared modules, select
 prospective ownership and rationale. Planned paths stay absent and separate from
-existing paths; `--files` remains strict. Unknown features or invalid selected
-documents fail discovery without publishing intent.
+existing paths; `--files` remains strict. Invalid selected documents fail
+discovery.
 
-Human output identifies rationale, handoffs and review requirements; JSON
+Human output identifies rationale and handoffs; JSON
 includes the selected document contents. Missing mappings are facts, not a
 maintenance request. Use `--situation NAME` for an actual operational event and
 read its procedure when needed. A situation selects repository handoffs, not a

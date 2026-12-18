@@ -316,14 +316,14 @@ func TestGateRunIdentityChangesWithEffectiveAmbientEnvironment(t *testing.T) {
 	if err := os.Setenv("CGO_ENABLED", "0"); err != nil {
 		t.Fatal(err)
 	}
-	first, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", commands, testGateRunBehaviorReview(), nil)
+	first, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", commands, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Setenv("CGO_ENABLED", "1"); err != nil {
 		t.Fatal(err)
 	}
-	second, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", commands, testGateRunBehaviorReview(), nil)
+	second, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", commands, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -337,13 +337,6 @@ func TestGateRunIdentityChangesWithEffectiveAmbientEnvironment(t *testing.T) {
 	}
 	if firstDigest == secondDigest {
 		t.Fatal("effective ambient environment did not invalidate the gate-run identity")
-	}
-}
-
-func testGateRunBehaviorReview() gaterun.BehaviorReview {
-	return gaterun.BehaviorReview{
-		State: gaterun.BehaviorReviewNotRun, RequiredBoundary: gaterun.BehaviorReviewOnRequest,
-		SelectedFeatures: []gaterun.BehaviorReviewFeatureSelection{}, SelectionDigest: strings.Repeat("0", 64),
 	}
 }
 
@@ -407,7 +400,7 @@ func TestScannerAssessmentChangesInvalidateGateEvidenceWithoutChangingToolReleas
 	if err := release.WriteLock(root, locked); err != nil {
 		t.Fatal(err)
 	}
-	first, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", nil, testGateRunBehaviorReview(), nil)
+	first, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -415,7 +408,7 @@ func TestScannerAssessmentChangesInvalidateGateEvidenceWithoutChangingToolReleas
 	if err := release.WriteLock(root, locked); err != nil {
 		t.Fatal(err)
 	}
-	second, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", nil, testGateRunBehaviorReview(), nil)
+	second, err := gateRunIdentity(policyEngine, gaterun.MergeGate, "main", strings.Repeat("a", 40), strings.Repeat("b", 40), "recommended", nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

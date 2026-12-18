@@ -10,90 +10,12 @@ import (
 	"time"
 
 	"github.com/riteofstring/code-polishy/internal/artifactsecurity"
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
 	"github.com/riteofstring/code-polishy/internal/gaterun"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/runner"
 	"github.com/riteofstring/code-polishy/internal/testartifact"
 	testpolicy "github.com/riteofstring/code-polishy/internal/testing"
 )
-
-type gateProofCaptureRunner struct {
-	delegate runner.Runner
-	stdout   io.Writer
-	stderr   io.Writer
-}
-
-func (commandRunner *gateProofCaptureRunner) Execute(ctx context.Context, invocation runner.Invocation) (runner.Result, runner.Output, error) {
-	fmt.Fprintf(commandRunner.stdout, "\n=== %s in %s ===\n", invocation.Command.Name, invocation.Root)
-	return runGateCommand(ctx, commandRunner.delegate, invocation.Root, invocation.Command, commandRunner.stdout, commandRunner.stderr, true)
-}
-
-func (controller *gateRunController) replayBehaviorReview(ctx context.Context, engine *Engine, base string, selection behaviorreview.ReviewSelection) error {
-	commandRunner := controller.runner
-	index := commandRunner.next
-	if index >= len(commandRunner.expected) || commandRunner.expected[index].Category != gaterun.BehaviorProof {
-		err := fmt.Errorf("gate behavior proof phase is outside its artifact plan")
-		commandRunner.err = err
-		return err
-	}
-	commandRunner.next++
-	command := commandRunner.expected[index].Command
-	fmt.Fprintf(commandRunner.progress, "RUN %s\n", command.Name)
-	commandLog, err := commandRunner.run.OpenCommandLog(index, gaterun.LogOptions{})
-	if err != nil {
-		commandRunner.err = err
-		return err
-	}
-	started := time.Now()
-	captured := &gateProofCaptureRunner{delegate: engine.Runner, stdout: commandLog.Stdout(), stderr: commandLog.Stderr()}
-	_, replayErr := behaviorreview.ReplayGateReceipt(ctx, engine.Repository, captured, behaviorreview.ValidateGateReceiptOptions{Base: base, Selection: selection})
-	duration := time.Since(started)
-	logResult, logErr := commandLog.Close()
-	if logErr != nil {
-		commandRunner.err = logErr
-		return errors.Join(replayErr, logErr)
-	}
-	status := gaterun.Passed
-	category := runner.FailureCategory("")
-	exitStatus := 0
-	if replayErr != nil {
-		status = gaterun.Failed
-		category = behaviorProofFailureCategory(ctx, replayErr)
-		exitStatus = 1
-		if category != runner.FailureCommandExit {
-			exitStatus = -1
-		}
-	}
-	outcome, recordErr := commandRunner.run.RecordAttempt(index, gaterun.AttemptInput{
-		Status: status, FailureCategory: gaterun.FailureCategory(category), ExitStatus: exitStatus, Duration: duration,
-	}, logResult)
-	if recordErr != nil {
-		commandRunner.err = recordErr
-		return errors.Join(replayErr, recordErr)
-	}
-	attempt := outcome.Attempts[len(outcome.Attempts)-1]
-	if replayErr == nil {
-		fmt.Fprintf(commandRunner.progress, "PASS %s (%s)\n", command.Name, conciseDuration(duration))
-		return nil
-	}
-	fmt.Fprintf(commandRunner.progress, "FAIL %s [%s]\n", command.Name, category)
-	if tail := failureTail(logResult); tail != "" {
-		fmt.Fprintln(commandRunner.progress, tail)
-	}
-	fmt.Fprintln(commandRunner.progress, "LOG", attempt.LogPath)
-	return replayErr
-}
-
-func behaviorProofFailureCategory(ctx context.Context, err error) runner.FailureCategory {
-	if category := runner.FailureCategoryFor(ctx, runner.Result{ExitStatus: 1}, err); category == runner.FailureTimeout || category == runner.FailureCanceled {
-		return category
-	}
-	if errors.Is(err, behaviorreview.ErrOperational) || errors.Is(err, behaviorreview.ErrCleanup) {
-		return runner.FailureOperational
-	}
-	return runner.FailureCommandExit
-}
 
 func (commandRunner *gateArtifactRunner) Execute(ctx context.Context, invocation runner.Invocation) (runner.Result, runner.Output, error) {
 	output := gateCommandOutput{capture: invocation.Capture != runner.CaptureNone, accept: invocation.Accept, snapshot: invocation.Snapshot}
@@ -388,14 +310,6 @@ func (retry *gateRetryRunner) ManagesTestArtifacts() bool { return true }
 
 func (retry *gateRetryRunner) TestArtifacts(name string, attempt int) []testartifact.Record {
 	return retry.parent.TestArtifacts(name, attempt)
-}
-
-func runGateCommand(ctx context.Context, commandRunner runner.Runner, root string, command policy.Command, stdout, stderr io.Writer, captureOutput bool) (runner.Result, runner.Output, error) {
-	capture := runner.CaptureNone
-	if captureOutput {
-		capture = runner.CaptureOutput
-	}
-	return commandRunner.Execute(ctx, runner.Invocation{Root: root, Command: command, Capture: capture, Stdout: stdout, Stderr: stderr})
 }
 
 func failureTail(log gaterun.LogResult) string {

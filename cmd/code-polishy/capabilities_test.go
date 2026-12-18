@@ -33,7 +33,7 @@ func TestCapabilitiesCLIUsesExactLockedCatalogAndRepositoryDeclarations(t *testi
 		if inventory.LockedRelease == nil || inventory.LockedRelease.CodePolishyVersion != manifest.CodePolishyVersion || inventory.ReleaseCatalog.SHA256 != manifest.CapabilityCatalogSHA256 {
 			t.Fatalf("wrong locked release: %+v", inventory)
 		}
-		for _, id := range []string{"release:check", "project:cli", "module:application:payments", "check:must-not-run", "behavior-feature:checkout"} {
+		for _, id := range []string{"release:check", "project:cli", "module:application:payments", "check:must-not-run"} {
 			if entry := capabilityCLIEntry(t, inventory, id); entry.Availability != "available" {
 				t.Fatalf("%s unavailable: %+v", id, entry)
 			}
@@ -45,14 +45,14 @@ func TestCapabilitiesCLIUsesExactLockedCatalogAndRepositoryDeclarations(t *testi
 			t.Fatalf("release command = %+v", entry)
 		}
 		status, stdout, stderr = captureRunOutput(t, arguments)
-		if status != 0 || stderr != "" || !strings.Contains(stdout, "LOCKED RELEASE: "+manifest.CodePolishyVersion) || !strings.Contains(stdout, "BEHAVIOR-FEATURE checkout (available)") {
+		if status != 0 || stderr != "" || !strings.Contains(stdout, "LOCKED RELEASE: "+manifest.CodePolishyVersion) || !strings.Contains(stdout, "MODULE payments (available)") {
 			t.Fatalf("human inventory: status=%d stdout=%q stderr=%q", status, stdout, stderr)
 		}
 	}
 	assertCapabilityCLIDidNotExecute(t, root)
 }
 
-func TestCapabilitiesCLIQueriesRemainDeterministicAndCannotActivateReview(t *testing.T) {
+func TestCapabilitiesCLIQueriesRemainDeterministicAndCannotActivateChecks(t *testing.T) {
 	root := newCapabilityCLIRepository(t)
 	policyRoot := installedRelease(t, strings.Repeat("c", 40))
 	manifest, _, err := release.ReadManifest(policyRoot)
@@ -62,10 +62,10 @@ func TestCapabilitiesCLIQueriesRemainDeterministicAndCannotActivateReview(t *tes
 	if err := release.WriteLock(root, publishedTestLock(manifest)); err != nil {
 		t.Fatal(err)
 	}
-	arguments := []string{"--repo-root", root, "--policy-root", policyRoot, "capabilities", "--query", "ＰＵＲＣＨＡＳＥ\u00a0COMPLETION", "--format=json"}
+	arguments := []string{"--repo-root", root, "--policy-root", policyRoot, "capabilities", "--query", "ＰＡＹＭＥＮＴＳ", "--format=json"}
 	status, first, stderr := captureRunOutput(t, arguments)
 	inventory := decodeCapabilityCLIInventory(t, status, first, stderr)
-	if inventory.Activation != "explicit-only" || len(inventory.Capabilities) != 1 || inventory.Capabilities[0].Name != "checkout" || inventory.Capabilities[0].Enforcement[0] != "on-request" {
+	if inventory.Activation != "explicit-only" || len(inventory.Capabilities) != 1 || inventory.Capabilities[0].Name != "payments" {
 		t.Fatalf("query selected incorrect candidates: %+v", inventory)
 	}
 	status, second, stderr := captureRunOutput(t, arguments)
@@ -96,14 +96,14 @@ func TestCapabilitiesCLIReportsUnavailableCatalogWithoutAmbientFallback(t *testi
 	if slices.ContainsFunc(inventory.Capabilities, func(entry engine.CapabilityEntry) bool { return entry.Source.Kind == "locked-release" }) {
 		t.Fatal("invented release capabilities without authenticated evidence")
 	}
-	if capabilityCLIEntry(t, inventory, "behavior-feature:checkout").Name != "checkout" {
+	if capabilityCLIEntry(t, inventory, "module:application:payments").Name != "payments" {
 		t.Fatal("unavailable release catalog discarded repository declarations")
 	}
 }
 
 func newCapabilityCLIRepository(t *testing.T) string {
 	t.Helper()
-	root, _ := newBehaviorReviewCLIBaseRepositoryWithReviewPolicy(t, `{"features":[{"name":"checkout","description":"Complete purchases and confirm payment.","aliases":["purchase completion"],"modules":["application"],"suites":["regression"]}]}`)
+	root, _ := newBehaviorReviewCLIBaseRepository(t)
 	data, err := os.ReadFile(filepath.Join(root, ".code-polishy.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -151,7 +151,7 @@ func capabilityCLIEntry(t testing.TB, inventory engine.CapabilityInventory, id s
 
 func assertCapabilityCLIDidNotExecute(t testing.TB, root string) {
 	t.Helper()
-	for _, path := range []string{"executed-check", ".code-polishy-reports/behavior-review/intent-journal.json", ".code-polishy-reports/behavior-review/packet.json"} {
+	for _, path := range []string{"executed-check"} {
 		if _, err := os.Stat(filepath.Join(root, path)); !os.IsNotExist(err) {
 			t.Fatalf("discovery produced %s: %v", path, err)
 		}

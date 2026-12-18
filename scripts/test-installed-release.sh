@@ -233,7 +233,6 @@ expect_no_target_commands() {
 }
 
 source "${policy_root}/scripts/test-installed-release-architecture.sh"
-source "${policy_root}/scripts/test-installed-release-behavior-review.sh"
 source "${policy_root}/scripts/test-installed-release-first-adoption.sh"
 source "${policy_root}/scripts/test-installed-release-scoped-analysis.sh"
 source "${policy_root}/scripts/test-installed-release-python-adoption.sh"
@@ -279,13 +278,11 @@ exercise_versioned_documentation() {
   expect_pass "${target}" "${description} documentation list" docs list
   grep -q $'^agent-workflows\tAgent Workflows$' "${output}" ||
     fail "${description}: docs list omitted agent-workflows: $(excerpt)"
-  grep -q $'^behavior-review\tBehavior and Final-State Review$' "${output}" ||
-    fail "${description}: docs list omitted behavior-review: $(excerpt)"
   grep -q $'^adding-a-language\tAdding a Language Pack$' "${output}" ||
     fail "${description}: docs list omitted adding-a-language: $(excerpt)"
-  expect_pass "${target}" "${description} documentation search" docs find behavior review
-  grep -q $'^behavior-review\tBehavior and Final-State Review\t' "${output}" ||
-    fail "${description}: docs find did not rank behavior review: $(excerpt)"
+  expect_pass "${target}" "${description} documentation search" docs find language pack
+  grep -q $'^adding-a-language\tAdding a Language Pack\t' "${output}" ||
+    fail "${description}: docs find did not rank adding-a-language: $(excerpt)"
   expect_pass "${target}" "${description} documentation read" docs read agents
   cmp -s "${release}/docs/agent-workflows.md" "${output}" ||
     fail "${description}: docs read did not return the installed release bytes"
@@ -436,7 +433,6 @@ if ! grep -q "conditional policy module: osv at ." "${output}"; then
 fi
 expect_absent "go-only activated a JavaScript framework policy module" \
   "conditional policy module: (react|electron)"
-exercise_opt_in_behavior_review_fixtures "${fixture_root}" "${real_git}"
 exercise_first_adoption_fixture "${fixture_root}" "${real_git}" "${lock}" "${output}"
 write_file "${go_only}/internal/greeting/farewell.go" <<'EOF'
 package greeting

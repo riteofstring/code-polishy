@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/riteofstring/code-polishy/internal/engine"
-	"github.com/riteofstring/code-polishy/internal/finalstate"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/release"
 )
@@ -556,7 +555,7 @@ func TestPrintReportDoesNotAcceptFailedCheckpoint(t *testing.T) {
 	stderr := &bytes.Buffer{}
 	report := engine.Report{
 		CheckpointPolicy: &engine.CheckpointPolicy{Scope: "changed", Base: "HEAD~1", Candidate: strings.Repeat("a", 40)},
-		Findings:         []policy.Finding{{Check: "policy.behaviorReview", Path: "receipt.json", Subject: "receipt", Message: "missing"}},
+		Findings:         []policy.Finding{{Check: "policy.checkpoint", Path: "value.go", Subject: "value.go", Message: "failed"}},
 	}
 	printReportTo(stdout, stderr, report)
 	if strings.Contains(stdout.String(), "CHECKPOINT ACCEPTED") || !strings.HasPrefix(stdout.String(), "CHECKPOINT GATE: CHANGED against HEAD~1\n") {
@@ -590,120 +589,6 @@ func TestPrintReportSummarizesDocumentationMergePolicyForHumans(t *testing.T) {
 	wantPrefix := "PASS errors=0 warnings=0 information=0\nMERGE GATE: DOCUMENTATION against origin/main\n"
 	if !strings.HasPrefix(stdout.String(), wantPrefix) {
 		t.Fatalf("stdout = %q", stdout.String())
-	}
-}
-
-func TestPrintReportRendersExactlyOneConciseBehaviorReviewStatusForBaseAwareReports(t *testing.T) {
-	t.Parallel()
-	for _, testCase := range []struct {
-		name    string
-		report  engine.Report
-		want    string
-		final   string
-		finding string
-	}{
-		{
-			name: "planning optional",
-			report: engine.Report{
-				MergePolicy: &engine.MergePolicy{Level: "recommended", Base: "origin/main"},
-				BehaviorReview: &engine.BehaviorReviewStatus{
-					State: engine.BehaviorReviewNotRun, FinalStateState: engine.BehaviorReviewNotRun, RequiredBoundary: engine.BehaviorReviewOnRequest,
-					SelectedFeatures: []engine.BehaviorReviewFeatureSelection{}, SelectionDigest: strings.Repeat("a", 64),
-				},
-			},
-			want:  "BEHAVIOR REVIEW: NOT RUN (optional)\n",
-			final: "FINAL STATE: NOT RUN (optional)\n",
-		},
-		{
-			name: "checkpoint required",
-			report: engine.Report{
-				CheckpointPolicy: &engine.CheckpointPolicy{Scope: "changed", Base: "TASK_BASE", Candidate: strings.Repeat("b", 40)},
-				BehaviorReview: &engine.BehaviorReviewStatus{
-					State: engine.BehaviorReviewRequired, FinalStateState: engine.BehaviorReviewNotRun, RequiredBoundary: engine.BehaviorReviewCheckpoint,
-					SelectedFeatures: []engine.BehaviorReviewFeatureSelection{
-						{Name: "authentication", Reasons: []string{"task-requested"}},
-					},
-					SelectionDigest: strings.Repeat("c", 64),
-				},
-			},
-			want:  "BEHAVIOR REVIEW: REQUIRED (authentication)\n",
-			final: "FINAL STATE: NOT RUN (required)\n",
-		},
-		{
-			name: "merge passed",
-			report: engine.Report{
-				MergePolicy: &engine.MergePolicy{Level: "full", Base: "origin/main"},
-				BehaviorReview: &engine.BehaviorReviewStatus{
-					State: engine.BehaviorReviewPassed, FinalStateState: engine.BehaviorReviewPassed, RequiredBoundary: engine.BehaviorReviewMerge,
-					SelectedFeatures: []engine.BehaviorReviewFeatureSelection{
-						{Name: "checkout", Reasons: []string{"candidate-required"}},
-					},
-					SelectionDigest: strings.Repeat("d", 64), ReviewID: "review-123", ReceiptPath: ".code-polishy-reports/behavior-review/receipt.json",
-				},
-			},
-			want:  "BEHAVIOR REVIEW: PASSED (checkout)\n",
-			final: "FINAL STATE: PASSED (checkout)\n",
-		},
-		{
-			name: "merge failed full candidate",
-			report: engine.Report{
-				MergePolicy: &engine.MergePolicy{Level: "full", Base: "origin/main"},
-				BehaviorReview: &engine.BehaviorReviewStatus{
-					State: engine.BehaviorReviewFailed, FinalStateState: engine.BehaviorReviewFailed, RequiredBoundary: engine.BehaviorReviewMerge,
-					SelectedFeatures: []engine.BehaviorReviewFeatureSelection{}, FullCandidate: true, SelectionDigest: strings.Repeat("e", 64),
-					FinalStateFindings: []finalstate.Finding{{Kind: finalstate.KindMetaNote, Path: "README.md", Line: 18, Summary: "Describes the editing task."}},
-				},
-			},
-			want:    "BEHAVIOR REVIEW: FAILED (all changes)\n",
-			final:   "FINAL STATE: FAILED (all changes)\n",
-			finding: "README.md:18 meta note: Describes the editing task.\n",
-		},
-		{
-			name: "behavior failed after clean final-state review",
-			report: engine.Report{
-				MergePolicy: &engine.MergePolicy{Level: "full", Base: "origin/main"},
-				BehaviorReview: &engine.BehaviorReviewStatus{
-					State: engine.BehaviorReviewFailed, FinalStateState: engine.BehaviorReviewPassed, RequiredBoundary: engine.BehaviorReviewMerge,
-					SelectedFeatures: []engine.BehaviorReviewFeatureSelection{}, FullCandidate: true, SelectionDigest: strings.Repeat("f", 64),
-				},
-			},
-			want:  "BEHAVIOR REVIEW: FAILED (all changes)\n",
-			final: "FINAL STATE: PASSED (all changes)\n",
-		},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			stdout := &bytes.Buffer{}
-			stderr := &bytes.Buffer{}
-			printReportTo(stdout, stderr, testCase.report)
-			if strings.Count(stdout.String(), "BEHAVIOR REVIEW:") != 1 || strings.Count(stdout.String(), "FINAL STATE:") != 1 ||
-				!strings.Contains(stdout.String(), testCase.want) || !strings.Contains(stdout.String(), testCase.final) ||
-				(testCase.finding != "" && !strings.Contains(stdout.String(), testCase.finding)) || stderr.Len() != 0 {
-				t.Fatalf("stdout=%q stderr=%q", stdout.String(), stderr.String())
-			}
-		})
-	}
-}
-
-func TestVerboseBehaviorReviewReportAddsDetailsWithoutRepeatingStatus(t *testing.T) {
-	t.Parallel()
-	stdout := &bytes.Buffer{}
-	stderr := &bytes.Buffer{}
-	printReportWithMode(stdout, stderr, engine.Report{BehaviorReview: &engine.BehaviorReviewStatus{
-		State: engine.BehaviorReviewPassed, FinalStateState: engine.BehaviorReviewPassed, RequiredBoundary: engine.BehaviorReviewMerge,
-		SelectedFeatures: []engine.BehaviorReviewFeatureSelection{{Name: "checkout", Reasons: []string{"candidate-required", "task-requested"}}},
-		SelectionDigest:  strings.Repeat("f", 64), ReviewID: "review-123", ReceiptPath: ".code-polishy-reports/behavior-review/receipt.json",
-	}}, true)
-	output := stdout.String()
-	for _, want := range []string{
-		"BEHAVIOR REVIEW: PASSED (checkout)", "BEHAVIOR REVIEW BOUNDARY: MERGE", "BEHAVIOR REVIEW FEATURE: checkout",
-		"BEHAVIOR REVIEW REASON: checkout (candidate-required)", "BEHAVIOR REVIEW RECEIPT: .code-polishy-reports/behavior-review/receipt.json",
-	} {
-		if !strings.Contains(output, want) {
-			t.Fatalf("stdout missing %q: %q", want, output)
-		}
-	}
-	if strings.Count(output, "BEHAVIOR REVIEW:") != 1 || strings.Count(output, "FINAL STATE:") != 1 || stderr.Len() != 0 {
-		t.Fatalf("stdout=%q stderr=%q", output, stderr.String())
 	}
 }
 

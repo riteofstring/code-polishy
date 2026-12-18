@@ -685,9 +685,6 @@
           "pattern": "^[^\\s\\u0000]+$",
           "description": "Optional checked-in trusted merge target used when the caller supplies no explicit target."
         },
-        "behaviorReview": {
-          "$ref": "code-polishy-behavior-review.schema.json#/$defs/behaviorReview"
-        },
         "mergeGate": { "$ref": "#/$defs/mergeGate" }
       }
     },

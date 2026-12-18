@@ -227,9 +227,6 @@ dependencies. Compiler-derived shader consumer edges and complete Rust receipt
 inputs belong to later semantic integration; file recognition alone proves
 neither shader validity nor GPU execution correctness.
 
-The [Rust support plan](../plans/code-polishy-rust-support-plan.md) records the
-remaining discovery, analysis, dependency, test and installed-release work.
-
 ## Governed toolchain
 
 The initial compiler is Rust 1.97.1, released 2026-07-16. Cargo, rustc, rustdoc,

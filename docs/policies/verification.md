@@ -576,7 +576,7 @@ executed command below `.code-polishy-reports/checkpoint-gate/`. The report
 binds the requested and exact base, candidate, selected policy level, release
 and configuration identity, command outcomes, failure evidence, log paths, and
 final status. The checkpoint receipt records the exact merge base, accepted
-candidate, scope, full behavior-review status and selection digest, and the
+candidate, scope, and the
 exact passed run identity, execution, and report digest. It is an audit
 record, not an implicit base: the next invocation still supplies the accepted
 commit explicitly.
@@ -809,52 +809,15 @@ request selects it. Base-aware plans and both gates disclose both `BEHAVIOR
 REVIEW` and `FINAL STATE`. Optional review reads no packet, proof, or receipt
 and does not change ordinary command selection or runtime.
 
-When scoped context is missing, `design-context` reports the review requirement
-without capturing intent. Retain that context while release, policy and scope
-remain applicable. Optional work needs neither initialization nor a request
-journal. When checked-in policy or an explicit feature selects review, the agent harness supplies the
-user's exact original request and acceptance criteria at the task base,
-through `behavior-review capture-intent --intent-file -`. Add `--feature` only
-for exact caller-requested features; policy-selected features need no operand.
-The harness repeats capture before acting on a later message only when it
-changes final artifacts, observable
-behavior, or acceptance criteria; status questions, approvals, authentication
-or publication directions, and operational coordination are not review intent.
-Correction capture may bind a dirty candidate-state digest; it invokes no tests
-or AI review. Repeated `--feature` options select configured features
-immediately; `behavior-review require --base TASK_BASE` can append feature
-coverage later only when that original intent exists. Records are additive.
-
-For selected review, `checkpoint-gate` and `merge-gate` validate the current
-clean candidate's receipt against the resolved base, base and candidate policy,
-task requirements, and exact feature selection. They replay every cited
-red/green proof and force selected ordinary feature suites before further work.
-A missing required receipt reports `REQUIRED`; stale, malformed, unresolved,
-under-proved, or non-reproducible evidence reports `FAILED`. Either becomes a
-`policy.behaviorReview` finding before expensive ordinary commands.
-
-The receipt comes from one review subagent with no inherited conversation. It
-classifies observable behavior, checks durable prose and executable correction
-residue, and cites packet evidence for every final-state finding. Requested
-behavior also needs red/green proof. If the harness cannot start subagents, use
-a separate clean AI invocation with only the packet. Follow the [Behavior and
-Final-State Review Policy](behavior-review.md) for the trust boundary and
-limits.
-
 ## AI execution
 
 An AI collaborator should treat the levels differently:
 
-1. Reuse applicable workflow, review and design context while release, policy,
+1. Reuse applicable workflow and design context while release, policy,
    scope, mappings and relevant documents remain unchanged. Retrieve only missing
-   or invalidated context with `design-context`; it also reports review selection.
-   When review is selected, capture the exact harness-provided request at the
-   clean task base before editing through
-   `behavior-review capture-intent --intent-file -`. Optional
-   work needs no initialization or journal. Record Git HEAD once when task-scoped
-   verification needs a base; this does not assert a clean candidate. Capture later
-   artifact-affecting corrections before acting on them. During implementation,
-   run useful exact named or module tests.
+   or invalidated context with `design-context`. Record Git HEAD once when
+   task-scoped verification needs a base; this does not assert a clean candidate.
+   During implementation, run useful exact named or module tests.
 2. For ordinary Markdown-only work, run `format --git-changes`, fix the built-in
    documentation findings, and run no application tests. This needs no user
    approval.

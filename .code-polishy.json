@@ -217,8 +217,6 @@
           "internal/engine/test_receipt_runner.go",
           "internal/engine/test_execution_view.go",
           "internal/engine/rust_tests_test.go",
-          "internal/behaviorreview/proof.go",
-          "internal/behaviorreview/rust_proof_test.go",
           "internal/testartifact/execution.go",
           "internal/testartifact/nextest.go",
           "internal/testartifact/nextest_config.go",
@@ -453,17 +451,6 @@
         ]
       },
       {
-        "path": "docs/design/behavior-review-intent.md",
-        "sourcePaths": [
-          "internal/behaviorreview/intent.go",
-          "internal/behaviorreview/cleanup.go",
-          "internal/behaviorreview/types.go",
-          "internal/engine/behavior_review.go",
-          "cmd/code-polishy/behavior_review.go",
-          "cmd/code-polishy/behavior_review_output.go"
-        ]
-      },
-      {
         "path": "docs/design/installed-release-verification.md",
         "sourcePaths": [
           "internal/release/manifest_writer.go",
@@ -487,8 +474,6 @@
       {
         "path": "docs/design/historical-review-policy.md",
         "sourcePaths": [
-          "internal/policy/review_snapshot.go",
-          "internal/engine/behavior_review_decision.go",
           "internal/engine/merge_gate.go",
           "internal/supplychain/review.go",
           "internal/supplychain/review_inventory.go",
@@ -602,10 +587,9 @@
         "repository",
         "runner",
         "gaterun",
-        "finalstate",
         "durablefile",
         "strictjson",
-        "behaviorreview",
+        "architecturereview",
         "documentation",
         "agents",
         "release",
@@ -681,10 +665,6 @@
       "dependsOn": ["policy", "testartifact", "durablefile", "strictjson"]
     },
     {
-      "name": "finalstate",
-      "paths": ["internal/finalstate/**"]
-    },
-    {
       "name": "durablefile",
       "paths": ["internal/durablefile/**"]
     },
@@ -693,16 +673,13 @@
       "paths": ["internal/strictjson/**"]
     },
     {
-      "name": "behaviorreview",
-      "paths": ["internal/behaviorreview/**"],
+      "name": "architecturereview",
+      "paths": ["internal/architecturereview/**"],
       "dependsOn": [
         "architecture",
-        "finalstate",
         "gaterun",
         "policy",
         "repository",
-        "runner",
-        "testing",
         "strictjson"
       ]
     },
@@ -819,8 +796,7 @@
         "agents",
         "architecture",
         "artifactsecurity",
-        "behaviorreview",
-        "finalstate",
+        "architecturereview",
         "gaterun",
         "pack",
         "policy",
@@ -847,9 +823,9 @@
       "dependsOn": [
         "agents",
         "artifactsecurity",
+        "architecturereview",
         "documentation",
         "engine",
-        "finalstate",
         "pack",
         "policy",
         "release",
@@ -873,7 +849,6 @@
         "scripts/**",
         "skills/**",
         "templates/architecture-review.md",
-        "templates/behavior-review.md",
         "templates/policy-exception.md",
         "tools/**"
       ]
@@ -899,10 +874,9 @@
         "gaterun",
         "testartifact",
         "testreceipt",
-        "finalstate",
         "durablefile",
         "strictjson",
-        "behaviorreview",
+        "architecturereview",
         "documentation",
         "agents",
         "release",
@@ -1023,14 +997,6 @@
         "paths": ["internal/testreceipt/**/*_test.go"]
       },
       {
-        "name": "finalstate-unit",
-        "kind": "unit",
-        "scope": "module",
-        "modules": ["finalstate"],
-        "argv": ["go", "test", "-count=1", "./internal/finalstate/..."],
-        "paths": ["internal/finalstate/**/*_test.go"]
-      },
-      {
         "name": "durablefile-unit",
         "kind": "unit",
         "scope": "module",
@@ -1047,13 +1013,13 @@
         "paths": ["internal/strictjson/**/*_test.go"]
       },
       {
-        "name": "behaviorreview-unit",
+        "name": "architecturereview-unit",
         "kind": "unit",
         "scope": "module",
-        "modules": ["behaviorreview"],
+        "modules": ["architecturereview"],
         "environment": ["SDKROOT", "DEVELOPER_DIR"],
-        "argv": ["go", "test", "-count=1", "./internal/behaviorreview/..."],
-        "paths": ["internal/behaviorreview/**/*_test.go"]
+        "argv": ["go", "test", "-count=1", "./internal/architecturereview/..."],
+        "paths": ["internal/architecturereview/**/*_test.go"]
       },
       {
         "name": "documentation-unit",
@@ -1498,42 +1464,11 @@
         "timeoutSeconds": 3600
       },
       {
-        "name": "behaviorreview-artifacts-mutation",
+        "name": "architecturereview-mutation",
         "kind": "mutation",
         "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(intent|proof|requirements|review|review_material|selection)[.]go$"
-        ],
-        "timeoutSeconds": 3600
-      },
-      {
-        "name": "behaviorreview-intent-mutation",
-        "kind": "mutation",
-        "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(artifact.*|checkpoint|common|final_state|proof|review|types)[.]go$"
-        ],
-        "timeoutSeconds": 3600
-      },
-      {
-        "name": "behaviorreview-proof-mutation",
-        "kind": "mutation",
-        "scope": "module",
-        "modules": ["behaviorreview"],
-        "argv": [
-          "./scripts/go-mutation.sh",
-          "./internal/behaviorreview",
-          "--exclude-files",
-          "(^|/)(artifact.*|checkpoint|common|final_state|intent|requirements|review_material|selection|types)[.]go$"
-        ],
+        "modules": ["architecturereview"],
+        "argv": ["./scripts/go-mutation.sh", "./internal/architecturereview"],
         "timeoutSeconds": 3600
       },
       {
@@ -1873,11 +1808,6 @@
         "focusedSuite": "testreceipt-unit"
       },
       {
-        "paths": ["internal/finalstate/**/*_test.go"],
-        "module": "finalstate",
-        "focusedSuite": "finalstate-unit"
-      },
-      {
         "paths": ["internal/durablefile/**/*_test.go"],
         "module": "durablefile",
         "focusedSuite": "durablefile-unit"
@@ -1888,9 +1818,9 @@
         "focusedSuite": "strictjson-unit"
       },
       {
-        "paths": ["internal/behaviorreview/**/*_test.go"],
-        "module": "behaviorreview",
-        "focusedSuite": "behaviorreview-unit"
+        "paths": ["internal/architecturereview/**/*_test.go"],
+        "module": "architecturereview",
+        "focusedSuite": "architecturereview-unit"
       },
       {
         "paths": ["internal/documentation/**/*_test.go"],
@@ -2166,8 +2096,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2026-12-24"
       },
       {
         "id": "tooling-minimatch-escape-unreachable",
@@ -2183,8 +2113,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-cross-spawn-cli-unreachable",
@@ -2204,8 +2134,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2026-12-24"
       },
       {
         "id": "provider-minimatch-escape-unreachable",
@@ -2221,8 +2151,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "go-http-server-body-limit-absent",
@@ -2238,8 +2168,8 @@
         "impact": "Registry, advisory and download responses cannot enter the server response.requestTooLarge path; the broad govulncheck client and interface traces do not supply the advisory's server prerequisites.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-16",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "tooling-minimatch-10-optimization-disabled",
@@ -2255,8 +2185,8 @@
         "impact": "Repository patterns cannot enable the optimizationLevel >= 2 preprocessing required for globparts amplification.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Claude",
-        "reviewed": "2026-11-29",
-        "expires": "2026-12-17"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-minimatch-10-optimization-disabled",
@@ -2272,8 +2202,8 @@
         "impact": "Repository patterns cannot enable the optimizationLevel >= 2 preprocessing required for globparts amplification.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Claude",
-        "reviewed": "2026-11-29",
-        "expires": "2026-12-17"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-host-canonicalization-unreachable",
@@ -2289,8 +2219,8 @@
         "impact": "Repository-controlled authorities cannot reach fast-uri host canonicalization or a host-based authorization decision through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-suffix-scheme-unreachable",
@@ -2306,8 +2236,8 @@
         "impact": "Repository input cannot reach suffix serialization and become an executable URI through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-03-17"
       },
       {
         "id": "provider-fast-uri-encoded-scheme-unreachable",
@@ -2323,8 +2253,8 @@
         "impact": "Repository-controlled percent-encoded schemes cannot become executable URLs or authorization keys through fast-uri in this provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-relative-path-unreachable",
@@ -2340,8 +2270,8 @@
         "impact": "Repository-controlled relative references cannot reach fast-uri and be conflated into resource, cache, or authorization identities through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-03-17"
       },
       {
         "id": "tooling-zod-configuration-unreachable",
@@ -2357,8 +2287,8 @@
         "impact": "Repository-controlled arrays of invalid elements cannot reach Zod's issue-accumulating array validator through the sealed native analyzer.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-26",
-        "expires": "2026-12-10"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-zod-configuration-unreachable",
@@ -2374,8 +2304,93 @@
         "impact": "Repository-controlled arrays of invalid elements cannot reach Zod's issue-accumulating array validator through the provider's configuration boundary.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-26",
-        "expires": "2026-12-10"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
+      },
+      {
+        "id": "go-http2-server-trailer-absent",
+        "ecosystem": "go",
+        "advisory": "GO-2026-7052",
+        "package": "stdlib",
+        "affectedVersion": "v1.26.10",
+        "scope": "go.mod",
+        "severity": "high",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "CVE-2026-97047 affects server-side HTTP/2 response trailer deduplication in net/http servers and httputil.ReverseProxy. Production Code Polishy runs outbound HTTP clients only and registers no HTTP server or reverse proxy.",
+        "impact": "Upstream or remote responses cannot reach http2responseWriterState.declareTrailer in production Code Polishy execution.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
+      },
+      {
+        "id": "go-http-proxy-plaintext-absent",
+        "ecosystem": "go",
+        "advisory": "GO-2026-7049",
+        "package": "stdlib",
+        "affectedVersion": "v1.26.10",
+        "scope": "go.mod",
+        "severity": "low",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "CVE-2026-97053 requires sending an unencrypted http:// request through an https:// proxy before an https:// request to the same host. Production Code Polishy HTTP clients issue only https:// requests and never send plaintext http:// traffic.",
+        "impact": "Plaintext proxy connections are never pooled under a target host for subsequent HTTPS requests.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-18",
+        "expires": "2027-03-17"
+      },
+      {
+        "id": "go-http-idna-untrusted-host-absent",
+        "ecosystem": "go",
+        "advisory": "GO-2026-7051",
+        "package": "stdlib",
+        "affectedVersion": "v1.26.10",
+        "scope": "go.mod",
+        "severity": "high",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "CVE-2026-97044 requires converting long, untrusted Unicode hostnames via IDNA in net/http Request.write. Production Code Polishy clients target fixed ASCII registry, advisory, and release hostnames or repository-pinned HTTPS URLs.",
+        "impact": "Untrusted internationalized domain names cannot reach net/http IDNA conversion during Code Polishy execution.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
+      },
+      {
+        "id": "tooling-semver-range-length-bounded",
+        "ecosystem": "pnpm",
+        "advisory": "GHSA-rfgr-cjwv-66j6",
+        "package": "semver",
+        "affectedVersion": "7.8.5",
+        "scope": "tools/javascript/pnpm-lock.yaml",
+        "severity": "moderate",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "CVE-2026-137201 requires exceptionally long semver range strings with repeated v or = tokens. tools/javascript/packages.mjs rejects peerDependency range strings longer than 256 characters before calling semver.validRange or semver.satisfies, and typescript-estree checks only fixed installed compiler versions.",
+        "impact": "Repository package.json peerDependencies cannot deliver unbounded range strings to node-semver range normalization.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
+      },
+      {
+        "id": "provider-semver-range-unreachable",
+        "ecosystem": "pnpm",
+        "advisory": "GHSA-rfgr-cjwv-66j6",
+        "package": "semver",
+        "affectedVersion": "7.8.5",
+        "scope": "providers/javascript/pnpm-lock.yaml",
+        "severity": "moderate",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "CVE-2026-137201 requires untrusted, exceptionally long semver range strings. In providers/javascript, semver is only a transitive dependency of ESLint, typescript-estree, and Volar services comparing fixed tool and compiler versions.",
+        "impact": "Repository inputs cannot supply crafted range strings to node-semver range parsing through the JavaScript provider.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       }
     ]
   }

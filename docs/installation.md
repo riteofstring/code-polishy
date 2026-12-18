@@ -547,11 +547,10 @@ Run repository cleanup after other Code Polishy commands finish.
 `--reports` removes completed managed report trees, completed gate executions
 and their logs, and the test receipt cache under `.code-polishy-reports`.
 Deleting cached gate results and test receipts makes verification rerun as
-needed. Cleanup preserves behavior-review and architecture-review evidence,
+needed. Cleanup preserves architecture-review evidence,
 capability-upgrade records, incomplete gate runs, and files outside recognized
 generated trees. Keep personal notes and saved evidence outside generated report
-trees and the `test-receipts` cache. Use `behavior-review cleanup` when you intend
-to remove its retained review evidence.
+trees and the `test-receipts` cache.
 
 `--artifacts` removes completed executions under `.code-polishy-artifacts`
 using the same ownership checks as automatic test artifact retention. Active

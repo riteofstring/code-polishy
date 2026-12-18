@@ -50,10 +50,8 @@ Two reports describe the repo and never block:
   up after it lands: lines rewritten within 14 days, copied code, reverts and
   flaky tests.
 
-Optional extras: [mutation testing](docs/policies/test-strength.md),
-[container image scanning](docs/artifact-security.md), and an experimental
-[behavior review](docs/policies/behavior-review.md) that compares a sensitive
-change with the user's request.
+Optional extras: [mutation testing](docs/policies/test-strength.md) and
+[container image scanning](docs/artifact-security.md).
 
 ## Set it up
 

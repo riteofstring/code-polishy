@@ -4,11 +4,8 @@ The repository module owns selection and mapping resolution because it already
 owns path containment, governed inventory, and module ownership. The engine
 composes those facts with bounded document content and operational handoffs.
 The CLI renders the result; it must not implement a second mapping algorithm.
-Context discovery reports policy and caller-selected review requirements without
-capturing intent. Required review uses `behavior-review capture-intent`, whose request custody
-and cleanup follow the mapped
-behavior-review intent design. Context carries scoped rationale and handoffs;
-the workflow owns implementation, verification and delivery.
+Context carries scoped rationale and handoffs; the workflow owns implementation,
+verification and delivery.
 
 Module and source mappings are additive. A source-specific decision can explain
 a local exception or boundary without replacing the module's wider constraints.

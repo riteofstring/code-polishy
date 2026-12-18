@@ -172,9 +172,7 @@ valuable broadly applicable rule cannot fit clearly.
 
 Context retention replaces an unconditional startup sequence. The managed prefix
 names the invalidation boundaries and directs missing scoped context to
-`design-context`, which reports review selection. Required intent capture still
-precedes edits through `behavior-review capture-intent`; optional work requires no initialization,
-journal or acknowledgement. Known context can survive compaction when retained
+`design-context`. Known context can survive compaction when retained
 accurately. A changed release or policy requires affected guidance to be loaded
 again without a persistent read ledger. This keeps the always-on instruction
-small while preserving the review boundary mechanically.
+small.

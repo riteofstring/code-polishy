@@ -641,17 +641,14 @@ func TestSupplementalSuitesRunOnlyThroughExplicitTestSelection(t *testing.T) {
 func TestMergeGateRunsRecommendedPipelineForConfiguredContentChange(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
-	installRequiredBehaviorReviewPolicy(t, root, "checkpoint")
 	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
-	captureEngineBehaviorIntent(t, root)
 	writeEngineFile(t, root, "content/data.json", "{\"updated\":true}\n", 0o600)
 	commitEngineCandidate(t, root, "candidate")
 	policyEngine, err := Open(root, enginePolicyRoot(t), "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	commandRunner := &recordingEngineRunner{}
 	policyEngine.Runner = commandRunner
 	report, err := policyEngine.MergeGate(context.Background(), "main")
@@ -881,10 +878,8 @@ func TestDocumentationChangedTestRunsZeroApplicationSuites(t *testing.T) {
 func TestMergeGateForcesFullWhenPolicyConfigurationChanges(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
-	installRequiredBehaviorReviewPolicy(t, root, "checkpoint")
 	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
-	captureEngineBehaviorIntent(t, root)
 	configPath := filepath.Join(root, policy.ConfigFilename)
 	contents, err := os.ReadFile(configPath)
 	if err != nil {
@@ -899,7 +894,6 @@ func TestMergeGateForcesFullWhenPolicyConfigurationChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	declareSupplementalMutation(&policyEngine.Repository.Config)
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	commandRunner := &recordingEngineRunner{}
 	policyEngine.Runner = commandRunner
 	report, err := policyEngine.MergeGate(context.Background(), "main")
@@ -922,10 +916,8 @@ func TestMergeGateForcesFullWhenPolicyConfigurationChanges(t *testing.T) {
 func TestMergeGateDoesNotStartLaterSuitesAfterSuiteFailure(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
-	installRequiredBehaviorReviewPolicy(t, root, "checkpoint")
 	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
-	captureEngineBehaviorIntent(t, root)
 	configPath := filepath.Join(root, policy.ConfigFilename)
 	contents, err := os.ReadFile(configPath)
 	if err != nil {
@@ -937,7 +929,6 @@ func TestMergeGateDoesNotStartLaterSuitesAfterSuiteFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	commandRunner := &failingEngineRunner{failure: "focused"}
 	policyEngine.Runner = commandRunner
 	report, err := policyEngine.MergeGate(context.Background(), "main")
@@ -1143,21 +1134,6 @@ func commitEngineCandidate(t *testing.T, root, message string) {
 	gitBehaviorReview(t, root, "switch", "-c", "candidate")
 	gitBehaviorReview(t, root, "add", "--all")
 	gitBehaviorReview(t, root, "commit", "-m", message)
-}
-
-func captureEngineBehaviorIntent(t *testing.T, root string) {
-	t.Helper()
-	policyEngine, err := Open(root, enginePolicyRoot(t), "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	intentPath := filepath.Join(t.TempDir(), "intent.md")
-	if err := os.WriteFile(intentPath, []byte("Preserve the requested behavior.\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := policyEngine.CaptureBehaviorReviewIntent(t.Context(), intentPath, nil); err != nil {
-		t.Fatal(err)
-	}
 }
 
 func TestCompactFindingsRemovesExactCrossPolicyDuplicates(t *testing.T) {

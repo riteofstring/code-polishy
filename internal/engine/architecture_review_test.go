@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/riteofstring/code-polishy/internal/behaviorreview"
+	"github.com/riteofstring/code-polishy/internal/architecturereview"
 	"github.com/riteofstring/code-polishy/internal/gaterun"
 	"github.com/riteofstring/code-polishy/internal/policy"
 	"github.com/riteofstring/code-polishy/internal/repository"
@@ -52,7 +52,7 @@ func TestExplicitArchitectureReviewRetainsAcceptanceValidation(t *testing.T) {
 	}
 }
 
-func acceptEngineArchitecture(t *testing.T, engine *Engine) behaviorreview.ArchitecturePrepareResult {
+func acceptEngineArchitecture(t *testing.T, engine *Engine) architecturereview.ArchitecturePrepareResult {
 	t.Helper()
 	prepared, err := engine.ArchitectureReview(t.Context(), "main", "prepare")
 	if err != nil || HasFindings(prepared) || prepared.ArchitecturePreparation == nil {
@@ -101,18 +101,14 @@ func architectureGateController(t *testing.T, engine *Engine, gate gaterun.GateK
 	if err != nil {
 		t.Fatal(err)
 	}
-	decision, err := engine.behaviorReviewDecision(t.Context(), selection, BehaviorReviewMerge)
-	if err != nil {
-		t.Fatal(err)
-	}
-	controller, err := newGateRunController(engine, gate, "main", selection.Base, candidate, "recommended", []MergeGateExecutionCommand{}, decision.status, false)
+	controller, err := newGateRunController(engine, gate, "main", selection.Base, candidate, "recommended", []MergeGateExecutionCommand{}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return controller
 }
 
-func writeEngineArchitectureAcceptance(t *testing.T, engine *Engine, prepared behaviorreview.ArchitecturePrepareResult) {
+func writeEngineArchitectureAcceptance(t *testing.T, engine *Engine, prepared architecturereview.ArchitecturePrepareResult) {
 	t.Helper()
 	packetData, err := os.ReadFile(filepath.Join(engine.Repository.Root, filepath.FromSlash(prepared.PacketPath)))
 	if err != nil {
@@ -129,10 +125,10 @@ func writeEngineArchitectureAcceptance(t *testing.T, engine *Engine, prepared be
 	if err := json.Unmarshal(packetData, &packet); err != nil {
 		t.Fatal(err)
 	}
-	result := behaviorreview.ArchitectureReviewResult{
+	result := architecturereview.ArchitectureReviewResult{
 		Protocol: packet.Protocol, ReviewID: prepared.ReviewID, Base: packet.Base, Candidate: packet.Candidate, Topology: packet.Topology.Identity,
-		Decision: "accept", Rationale: "The single value calculation has one cohesive owner.", Findings: []behaviorreview.ArchitectureReviewFinding{},
-		Evidence: []behaviorreview.ArchitectureCitation{{Pointer: "/graph/nodes/0/path", Quote: "app/value.go", Rationale: "The calculation belongs to the app module."}},
+		Decision: "accept", Rationale: "The single value calculation has one cohesive owner.", Findings: []architecturereview.ArchitectureReviewFinding{},
+		Evidence: []architecturereview.ArchitectureCitation{{Pointer: "/graph/nodes/0/path", Quote: "app/value.go", Rationale: "The calculation belongs to the app module."}},
 	}
 	data, err := json.Marshal(result)
 	if err != nil {

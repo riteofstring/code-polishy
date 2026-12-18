@@ -20,7 +20,7 @@ func TestGateReportBindsExternalCompositionAndRejectsChangedProof(t *testing.T) 
 		t.Fatal(err)
 	}
 	expected := sourcegraph.Clone(&graph)
-	prepared, err := run.PrepareFinalization(FinalizeOptions{Status: RunPassed, BehaviorReview: identity.BehaviorReview, SourceDependencyGraph: &graph})
+	prepared, err := run.PrepareFinalization(FinalizeOptions{Status: RunPassed, SourceDependencyGraph: &graph})
 	if err != nil {
 		t.Fatal(err)
 	}

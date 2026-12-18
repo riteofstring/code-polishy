@@ -387,7 +387,6 @@ func (run *Run) finalReport(options FinalizeOptions) (Report, error) {
 		ReleaseAges:  cloneReleaseAgeOutcomes(options.ReleaseAges),
 		TestEvidence: cloneTestEvidence(options.TestEvidence), TestDiagnostics: cloneTestDiagnostics(options.TestDiagnostics),
 		SuiteSatisfactions: satisfactions,
-		BehaviorReview:     cloneBehaviorReview(options.BehaviorReview),
 	}
 	if err := validateReport(report, run.identity); err != nil {
 		return Report{}, err

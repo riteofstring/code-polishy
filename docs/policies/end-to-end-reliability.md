@@ -83,6 +83,4 @@ behavior in an observable boundary test using temporary state. Report the
 resulting behavior and verification concisely at delivery.
 
 The reminder is advisory. It does not change command selection, exit status,
-authorization, behavior-review requirements, receipts, or gate acceptance. A
-repository may independently select behavior review for a feature, but this
-reminder never activates it.
+authorization, receipts, or gate acceptance.

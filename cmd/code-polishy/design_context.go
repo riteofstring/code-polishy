@@ -17,7 +17,7 @@ func handleDesignContext(_ context.Context, policyEngine *engine.Engine, argumen
 		return commandResult{}, commandInputError(err)
 	}
 	report, err := policyEngine.DesignContext(engine.ContextRequest{
-		Mode: options.mode, Files: options.files, NewPaths: options.newPaths, Modules: options.modules, Features: options.features, Situations: options.situations, Workflow: "design-context",
+		Mode: options.mode, Files: options.files, NewPaths: options.newPaths, Modules: options.modules, Situations: options.situations, Workflow: "design-context",
 	})
 	return commandResult{report: report}, err
 }
@@ -27,7 +27,6 @@ type designContextOptions struct {
 	files             []string
 	newPaths          []string
 	modules           []string
-	features          []string
 	situations        []string
 	selectionSelected bool
 }
@@ -49,8 +48,8 @@ func parseDesignContextOptions(arguments []string) (designContextOptions, error)
 
 func parseDesignContextOption(options *designContextOptions, arguments []string) (int, error) {
 	name, _, _ := strings.Cut(arguments[0], "=")
-	if name == "--new-path" || name == "--feature" {
-		return parseDesignContextPlannedOrFeature(options, arguments, name)
+	if name == "--new-path" {
+		return parseDesignContextNewPath(options, arguments)
 	}
 	if arguments[0] == "--situation" || strings.HasPrefix(arguments[0], "--situation=") {
 		value, consumed, err := designContextSituationValue(arguments)
@@ -65,14 +64,10 @@ func parseDesignContextOption(options *designContextOptions, arguments []string)
 	return parseDesignContextSelection(options, arguments)
 }
 
-func parseDesignContextPlannedOrFeature(options *designContextOptions, arguments []string, name string) (int, error) {
-	value, consumed, _, err := namedOptionValue(arguments, name)
+func parseDesignContextNewPath(options *designContextOptions, arguments []string) (int, error) {
+	value, consumed, _, err := namedOptionValue(arguments, "--new-path")
 	if err != nil {
 		return 0, err
-	}
-	if name == "--feature" {
-		options.features = append(options.features, value)
-		return consumed, nil
 	}
 	if len(options.modules) > 0 || options.selectionSelected && options.mode != "files" {
 		return 0, errors.New("--new-path can be combined only with --files")
@@ -94,12 +89,6 @@ func designContextSituationValue(arguments []string) (string, int, error) {
 func printRepositoryContext(output io.Writer, context *engine.RepositoryContext) {
 	if context == nil {
 		return
-	}
-	if context.Review.Required {
-		fmt.Fprintln(output, "REVIEW: pre-edit intent capture required; use ./code-polishyw behavior-review capture-intent --intent-file -")
-		fmt.Fprintln(output, "Add --feature only for exact features explicitly requested by the caller.")
-	} else {
-		fmt.Fprintln(output, "REVIEW: optional; no intent capture required")
 	}
 	for _, match := range context.DesignResolution.Matches {
 		fmt.Fprintln(output, "DESIGN DOCUMENT:", match.Path)

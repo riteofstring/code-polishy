@@ -277,17 +277,14 @@ func assertFreshSuiteDuration(t *testing.T, report Report, name string, duration
 
 func TestMergeGateReevaluatesSecurityForExactSuccessfulIdentity(t *testing.T) {
 	root := reusableContentRepository(t, nil)
-	installRequiredBehaviorReviewPolicy(t, root, "checkpoint")
 	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
-	captureEngineBehaviorIntent(t, root)
 	writeEngineFile(t, root, "content/data.json", "{\"updated\":true}\n", 0o600)
 	commitEngineCandidate(t, root, "candidate")
 	policyEngine, err := Open(root, enginePolicyRoot(t), "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	commandRunner := &recordingEngineRunner{}
 	policyEngine.Runner = commandRunner
 	policyEngine.Output = io.Discard
@@ -327,10 +324,8 @@ func TestMergeGateReusesOnlyUnchangedSuitesAcrossCandidates(t *testing.T) {
 	writeEngineFile(t, root, policy.ConfigFilename, configured, 0o600)
 	writeEngineFile(t, root, "a/data.json", "{}\n", 0o600)
 	writeEngineFile(t, root, "b/data.json", "{}\n", 0o600)
-	installRequiredBehaviorReviewPolicy(t, root, "checkpoint")
 	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
-	captureEngineBehaviorIntent(t, root)
 	configuration, err = os.ReadFile(configPath)
 	if err != nil {
 		t.Fatal(err)
@@ -342,7 +337,6 @@ func TestMergeGateReusesOnlyUnchangedSuitesAcrossCandidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	firstRunner := &recordingEngineRunner{}
 	policyEngine.Runner = firstRunner
 	policyEngine.Output = io.Discard
@@ -357,7 +351,6 @@ func TestMergeGateReusesOnlyUnchangedSuitesAcrossCandidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	prepareValidBehaviorReviewReceipt(t, policyEngine, root)
 	secondRunner := &recordingEngineRunner{}
 	policyEngine.Runner = secondRunner
 	policyEngine.Output = io.Discard

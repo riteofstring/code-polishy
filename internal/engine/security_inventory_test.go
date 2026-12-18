@@ -311,7 +311,7 @@ func TestGateRecordsOSVSnapshotExecutionAndReuse(t *testing.T) {
 				Gate: gaterun.MergeGate, RequestedBase: "main", ExactBase: strings.Repeat("a", 40), Candidate: strings.Repeat("b", 40), PolicyLevel: "recommended",
 				Release: gaterun.ReleaseIdentity{Version: "test", Digest: strings.Repeat("a", 64)}, ConfigurationSHA256: strings.Repeat("b", 64),
 				Platform: gaterun.Platform{OS: "test", Arch: "test"}, Commands: []gaterun.CommandSpec{gateRunCommandSpec(planned, nil)},
-				Environment: []gaterun.EnvironmentInput{}, AmbientEnvironment: []gaterun.EnvironmentInput{}, BehaviorReview: testGateRunBehaviorReview(),
+				Environment: []gaterun.EnvironmentInput{}, AmbientEnvironment: []gaterun.EnvironmentInput{},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -325,7 +325,7 @@ func TestGateRecordsOSVSnapshotExecutionAndReuse(t *testing.T) {
 			if err != nil || !invocation.Accept(result, output, err) || scans.scans[0].Status != status || scanner.scans != executions {
 				t.Fatalf("gate lost snapshot execution or raw reuse: %+v %+v %v", result, scans.scans, err)
 			}
-			if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed, BehaviorReview: testGateRunBehaviorReview()}); err != nil {
+			if _, err := run.Finalize(gaterun.FinalizeOptions{Status: gaterun.RunPassed}); err != nil {
 				t.Fatal(err)
 			}
 			report, err := gaterun.LoadReport(engine.Repository.Root, identity)

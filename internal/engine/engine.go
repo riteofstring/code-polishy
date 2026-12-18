@@ -385,10 +385,6 @@ func (engine *Engine) TestPlan(base string) (Report, error) {
 		}
 		report.Tables = append(report.Tables, testReceiptPlanTable(controller.Decisions()))
 	}
-	report, err = engine.withTestPlanBehaviorReview(base, report)
-	if err != nil {
-		return Report{}, err
-	}
 	return report, nil
 }
 
@@ -504,17 +500,6 @@ func testPlanNotes(base string, selection repository.Selection, advice testpolic
 		notes = append(notes, "supplemental declarations and requiredSupplementalKinds do not select work; ordinary recommended, full, verify, and gate exclude it")
 	}
 	return notes
-}
-
-func (engine *Engine) withTestPlanBehaviorReview(base string, report Report) (Report, error) {
-	if base == "" {
-		return report, nil
-	}
-	status, err := engine.BehaviorReviewStatus(context.Background(), base)
-	if err != nil {
-		return Report{}, err
-	}
-	return withBehaviorReview(report, status), nil
 }
 
 func (engine *Engine) testPlanMergePolicy(
@@ -862,7 +847,6 @@ func (engine *Engine) combine(left, right Report) Report {
 		AnalysisContext:       append(append([]AnalysisContext{}, left.AnalysisContext...), right.AnalysisContext...),
 		RepositorySize:        cmp.Or(right.RepositorySize, left.RepositorySize),
 		RepositoryTrends:      cmp.Or(right.RepositoryTrends, left.RepositoryTrends),
-		BehaviorReview:        cmp.Or(right.BehaviorReview, left.BehaviorReview),
 		MergePolicy:           combineMergePolicy(left.MergePolicy, right.MergePolicy),
 		CheckpointPolicy:      cmp.Or(right.CheckpointPolicy, left.CheckpointPolicy),
 		GateRunPolicy:         cmp.Or(right.GateRunPolicy, left.GateRunPolicy),

@@ -40,7 +40,7 @@ not introduce an aggregate capture limit or permit reuse without the facts.
 Consumer failures remain failed command attempts.
 Bounded capture overflow is an operational failure even when the child exits with
 a normal test-failure code. A partial stream cannot establish native outcome
-evidence or a regression-proof red result. Cancellation and timeout retain their
+evidence. Cancellation and timeout retain their
 more specific failure categories.
 
 Sealed commands receive one private writable temporary directory through

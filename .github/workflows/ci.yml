@@ -260,10 +260,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native Windows Git worktree contract failed.' }
           & $go test -count=1 ./internal/gaterun
           if ($LASTEXITCODE -ne 0) { throw 'Native gate report runtime contracts failed.' }
-          & $go test -count=1 ./internal/behaviorreview -run '^TestIntentJournalLockRetainsConcurrentFeatureCaptures$'
-          if ($LASTEXITCODE -ne 0) { throw 'Native behavior-review journal-lock contract failed.' }
-          & $go test -count=1 ./internal/behaviorreview
-          if ($LASTEXITCODE -ne 0) { throw 'Native behavior review runtime contracts failed.' }
+          & $go test -count=1 ./internal/architecturereview
+          if ($LASTEXITCODE -ne 0) { throw 'Native architecture review runtime contracts failed.' }
           & $go test -count=1 ./internal/documentation
           if ($LASTEXITCODE -ne 0) { throw 'Native versioned documentation contracts failed.' }
           & $go test -count=1 ./cmd/code-polishy -run '^(TestReportRemediationCommand|TestWindowsReportRecoveryCommand|TestGeneratedRemediation|TestReportCommandGroups)'
@@ -320,13 +318,7 @@ jobs:
               {"name": "tooling", "paths": ["scripts/**"]}
             ],
             "verification": {
-              "mergeGate": {"recommendedModules": ["application"]},
-              "behaviorReview": {
-                "defaultRequiredAt": "on-request",
-                "features": [
-                  {"name": "windows-state", "description": "The native application state remains directly observable through its boundary suite.", "modules": ["application"], "suites": ["application-focused"]}
-                ]
-              }
+              "mergeGate": {"recommendedModules": ["application"]}
             },
             "checks": [
               {"name": "application-build", "provides": ["build"], "argv": ["pwsh", "-NoProfile", "-NonInteractive", "-File", "./scripts/test.ps1"], "modules": ["application"], "runOn": ["build"]},
@@ -383,12 +375,11 @@ jobs:
             throw 'Installed native documentation list failed.'
           }
           if ($docsList -notlike '*agent-workflows*Agent Workflows*' -or
-              $docsList -notlike '*behavior-review*Behavior and Final-State Review*' -or
               $docsList -notlike '*adding-a-language*Adding a Language Pack*') {
             throw "Installed native documentation list omitted required topics: $docsList"
           }
-          $docsFind = (& $launcher --repo-root $target docs find behavior review 2>&1 | Out-String)
-          if ($LASTEXITCODE -ne 0 -or $docsFind -notlike '*behavior-review*Behavior and Final-State Review*') {
+          $docsFind = (& $launcher --repo-root $target docs find language pack 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0 -or $docsFind -notlike '*adding-a-language*Adding a Language Pack*') {
             Write-Output $docsFind
             throw 'Installed native documentation search failed.'
           }
@@ -420,12 +411,7 @@ jobs:
           & $launcher --repo-root $target task-session --module application -- pwsh -NoProfile -NonInteractive -Command 'exit 0'
           if ($LASTEXITCODE -ne 0) { throw 'Installed native task session failed.' }
 
-          $behaviorStarted = Get-Date
-          $behaviorBase = (& git.exe -C $target rev-parse HEAD).Trim()
-          $intent = Join-Path $env:RUNNER_TEMP 'windows-behavior-intent.txt'
-          Set-Content -LiteralPath $intent -Value 'Change the Windows fixture state to candidate and keep it covered.'
-          & $launcher --repo-root $target behavior-review capture-intent --intent-file $intent
-          if ($LASTEXITCODE -ne 0) { throw 'Installed native intent capture failed.' }
+          $gateBase = (& git.exe -C $target rev-parse HEAD).Trim()
 
           @'
           $ErrorActionPreference = 'Stop'
@@ -437,124 +423,16 @@ jobs:
           & $launcher --repo-root $target format --files src/data.json
           if ($LASTEXITCODE -ne 0) { throw 'Installed native candidate formatting failed.' }
           & git.exe -C $target add scripts/test.ps1 src/data.json
-          $correction = Join-Path $env:RUNNER_TEMP 'windows-behavior-correction.txt'
-          Set-Content -LiteralPath $correction -Value 'Keep the candidate state direct and remove any rejected alternate path.'
-          & $launcher --repo-root $target behavior-review capture-intent --intent-file $correction
-          if ($LASTEXITCODE -ne 0) { throw 'Installed native dirty correction capture failed.' }
-          $journalPath = Join-Path $target '.code-polishy-reports\behavior-review\intent-journal.json'
-          $journal = Get-Content -LiteralPath $journalPath -Raw | ConvertFrom-Json
-          if ($journal.entries.Count -ne 2 -or $journal.entries[1].candidate_state_sha256 -notmatch '^[0-9a-f]{64}$') {
-            throw 'Installed native dirty correction capture lacks ordered candidate-state evidence.'
-          }
-          & git.exe -C $target commit -m 'Change native fixture behavior'
-          if ($LASTEXITCODE -ne 0) { throw 'Native behavior candidate commit failed.' }
+          & git.exe -C $target commit -m 'Change native fixture state'
+          if ($LASTEXITCODE -ne 0) { throw 'Native candidate commit failed.' }
 
-          $optionalCheckpoint = (& $launcher --repo-root $target checkpoint-gate --base $behaviorBase 2>&1 | Out-String)
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output $optionalCheckpoint
-            throw 'Installed optional native behavior checkpoint failed.'
-          }
-          if ($optionalCheckpoint -notlike '*BEHAVIOR REVIEW: NOT RUN (optional)*') {
-            throw "Optional checkpoint did not report an unselected behavior review: $optionalCheckpoint"
-          }
-          if ($optionalCheckpoint -notlike '*FINAL STATE: NOT RUN (optional)*') {
-            throw "Optional checkpoint omitted final-state disclosure: $optionalCheckpoint"
-          }
-          $optionalMerge = (& $launcher --repo-root $target merge-gate --base $behaviorBase 2>&1 | Out-String)
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output $optionalMerge
-            throw 'Installed optional native behavior merge failed.'
-          }
-          if ($optionalMerge -notlike '*BEHAVIOR REVIEW: NOT RUN (optional)*') {
-            throw "Optional merge did not report an unselected behavior review: $optionalMerge"
-          }
-          if ($optionalMerge -notlike '*FINAL STATE: NOT RUN (optional)*') {
-            throw "Optional merge omitted final-state disclosure: $optionalMerge"
-          }
-          $behaviorArtifacts = Join-Path $target '.code-polishy-reports\behavior-review'
-          foreach ($artifact in @('packet.json', 'receipt.json')) {
-            if (Test-Path -LiteralPath (Join-Path $behaviorArtifacts $artifact)) {
-              throw "Optional behavior review unexpectedly created $artifact."
-            }
-          }
-
-          $requestedReview = (& $launcher --repo-root $target behavior-review require --base $behaviorBase --feature windows-state 2>&1 | Out-String)
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output $requestedReview
-            throw 'Installed task-requested native behavior review failed.'
-          }
-          if ($requestedReview -notlike '*Behavior review requirement added:*') {
-            throw "Task-requested behavior review did not report its journal update: $requestedReview"
-          }
-          $requiredStatus = (& $launcher --repo-root $target behavior-review status --base $behaviorBase 2>&1 | Out-String)
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output $requiredStatus
-            throw 'Installed task-requested behavior status failed.'
-          }
-          if ($requiredStatus -notlike '*BEHAVIOR REVIEW: REQUIRED (windows-state)*') {
-            throw "Task-requested behavior review did not report the selected feature: $requiredStatus"
-          }
-          if ($requiredStatus -notlike '*FINAL STATE: NOT RUN (required)*') {
-            throw "Task-requested behavior review omitted required final-state disclosure: $requiredStatus"
-          }
-
-          function Complete-BehaviorReview {
-            & $launcher --repo-root $target behavior-review prepare --base $behaviorBase
-            if ($LASTEXITCODE -ne 0) { throw 'Installed native behavior review preparation failed.' }
-            & $launcher --repo-root $target regression-proof --base $behaviorBase --suite application-focused --evidence scripts/test.ps1 --id windows-state
-            if ($LASTEXITCODE -ne 0) { throw 'Installed native regression proof failed.' }
-            $packetPath = Join-Path $target '.code-polishy-reports\behavior-review\packet.json'
-            $packet = Get-Content -LiteralPath $packetPath -Raw | ConvertFrom-Json
-            $result = [ordered]@{
-              version = 4
-              review_id = $packet.review_id
-              base = $packet.base
-              candidate = $packet.candidate
-              intent_sha256 = $packet.intent_sha256
-              selection_sha256 = $packet.selection_sha256
-              decision_sha256 = $packet.decision_sha256
-              behaviors = @([ordered]@{
-                before = 'The fixture reports the base state.'
-                after = 'The fixture reports the requested candidate state.'
-                classification = 'requested'
-                proof_ids = @('windows-state')
-                scope = [ordered]@{
-                  features = @('windows-state')
-                  full_candidate = $false
-                }
-              })
-              findings = @()
-              final_state_findings = @()
-            }
-            $resultPath = Join-Path $target '.code-polishy-reports\behavior-review\result.json'
-            $result | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $resultPath -Encoding utf8
-            & $launcher --repo-root $target behavior-review finalize --base $behaviorBase
-            if ($LASTEXITCODE -ne 0) { throw 'Installed native behavior review finalization failed.' }
-          }
-
-          Complete-BehaviorReview
-          $checkpoint = (& $launcher --repo-root $target checkpoint-gate --base $behaviorBase 2>&1 | Out-String)
+          $checkpoint = (& $launcher --repo-root $target checkpoint-gate --base $gateBase 2>&1 | Out-String)
           if ($LASTEXITCODE -ne 0) {
             Write-Output $checkpoint
-            throw 'Installed native behavior checkpoint failed.'
+            throw 'Installed native checkpoint gate failed.'
           }
-          if ($checkpoint -notlike '*BEHAVIOR REVIEW: PASSED (windows-state)*') {
-            throw "Checkpoint did not report the passed requested feature review: $checkpoint"
-          }
-          if ($checkpoint -notlike '*FINAL STATE: PASSED (windows-state)*') {
-            throw "Checkpoint omitted the passed final-state review: $checkpoint"
-          }
-          $merge = (& $launcher --repo-root $target merge-gate --base $behaviorBase 2>&1 | Out-String)
+          $merge = (& $launcher --repo-root $target merge-gate --base $gateBase 2>&1 | Out-String)
           if ($LASTEXITCODE -ne 0) {
             Write-Output $merge
-            throw 'Installed native behavior merge failed.'
+            throw 'Installed native merge gate failed.'
           }
-          if ($merge -notlike '*BEHAVIOR REVIEW: PASSED (windows-state)*') {
-            throw "Merge did not report the passed requested feature review: $merge"
-          }
-          if ($merge -notlike '*FINAL STATE: PASSED (windows-state)*') {
-            throw "Merge omitted the passed final-state review: $merge"
-          }
-          $artifactBytes = (Get-ChildItem -LiteralPath $behaviorArtifacts -File -Recurse | Measure-Object -Property Length -Sum).Sum
-          $durationSeconds = [math]::Round(((Get-Date) - $behaviorStarted).TotalSeconds)
-          Write-Output "DOGFOOD SUMMARY repo=windows-native completed=true duration_seconds=$durationSeconds corrective_attempts=0 artifact_bytes=$artifactBytes"

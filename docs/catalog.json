@@ -98,27 +98,6 @@
       "public": true
     },
     {
-      "id": "behavior-review",
-      "path": "docs/policies/behavior-review.md",
-      "title": "Behavior and Final-State Review",
-      "summary": "Configure optional behavior regression, meta-note, and correction-residue review.",
-      "aliases": [
-        "correction-residue",
-        "final-state",
-        "meta-notes",
-        "regressions"
-      ],
-      "public": true
-    },
-    {
-      "id": "behavior-review-intent-design",
-      "path": "docs/design/behavior-review-intent.md",
-      "title": "Behavior Review Intent Custody",
-      "summary": "Understand conditional intent capture, input custody, corrections, and cleanup.",
-      "aliases": ["intent-custody"],
-      "public": true
-    },
-    {
       "id": "bootstrap-wrapper",
       "path": "docs/design/bootstrap-wrapper.md",
       "title": "Repository Bootstrap Wrapper",
@@ -396,6 +375,14 @@
       "title": "Reliability Reminder",
       "summary": "Understand scoped advisory selection, rendering, and the non-enforcement boundary.",
       "aliases": [],
+      "public": true
+    },
+    {
+      "id": "skill-packs-design",
+      "path": "docs/design/skill-packs.md",
+      "title": "Skill Packs",
+      "summary": "Understand repo-pinned skill packs, private storage, explicit triggers, and pre-approval security audits.",
+      "aliases": ["skill-packs"],
       "public": true
     },
     {

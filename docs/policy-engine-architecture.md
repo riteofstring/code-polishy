@@ -11,7 +11,7 @@ cmd/code-polishy
 internal/engine -------------------------------------- orchestration and one report
    |        |         |          |              |          |             |
    v        v         v          v              v          v             v
-quality  architecture  testing  behaviorreview  supplychain  policymodule  portability
+quality  architecture  testing  architecturereview  supplychain  policymodule  portability
    \        |         /          /              /          /             /
     +-------+--------+----------+--------------+----------+-------------+
             |
@@ -42,16 +42,9 @@ and disposable-worktree primitives. The Python inventory parses each contained
 and provides project roots, `src` roots, namespace candidates, and project-local
 environment facts to every consumer.
 
-`internal/behaviorreview` owns the pre-implementation intent journal, packet
-preparation and its marker, strict review-result and receipt validation,
-candidate-material re-derivation, behavior-proof records, disposable
-baseline/candidate replay, and the atomic accepted-checkpoint receipt. It
-depends only on policy, repository, and runner. The agent harness supplies the
-user's request at a clean task boundary, then later starts a review subagent
-with no inherited conversation and gives it the bounded packet. The module
-gives both checkpoint and merge gates candidate-bound executable evidence.
-Local artifacts bind bytes and commits; they do not authenticate the request's
-source, subagent identity, or context.
+`internal/architecturereview` owns optional architecture-review packet
+preparation, strict review-result validation, and the atomic accepted-checkpoint
+receipt. It depends only on policy and repository.
 
 `internal/runner` is the subprocess boundary for target-declared commands. It
 accepts argument arrays, resolves working directories and checked-in
@@ -321,15 +314,9 @@ the candidate configuration governs and forces the full ordinary gate. A
 malformed base, removed candidate policy, or missing candidate lock fails; the
 engine never treats those states as unmanaged or invents base evidence.
 `internal/testing.BuildMergeDecision` makes the deterministic ordinary level
-decision from that selection and compiled policy. `internal/engine` separately
-builds one behavior-review decision from ordered intents, additive task
-requests, base policy, candidate policy, and repository-owned path/module
-impact. Optional review loads no receipt and runs no proof. Selected review
-validates observable behavior plus evidence-bound final-state findings, replays
-every behavior proof, and forces its ordinary feature suites into the
-deduplicated test plan before later commands. Both decisions and the review
-status are bound into the gate-run identity and report. Report artifacts are excluded
-from the candidate delta so they cannot change either decision. The recommended
+decision from that selection and compiled policy. The decision is bound into
+the gate-run identity and report. Report artifacts are excluded
+from the candidate delta so they cannot change the decision. The recommended
 branch runs doctor, applicable gate checks and builds, recommended tests,
 and offline supply-chain verification. For non-documentation candidates, any
 repository-wide expansion,

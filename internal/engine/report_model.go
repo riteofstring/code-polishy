@@ -229,8 +229,6 @@ func summarizeReport(report Report) ReportSummary {
 	}
 	if summary.Errors > 0 || report.GateRunPolicy != nil && report.GateRunPolicy.Status == "failed" {
 		summary.Status = "failed"
-	} else if report.BehaviorReview != nil && report.BehaviorReview.State == BehaviorReviewRequired {
-		summary.Status = "review-required"
 	}
 	return summary
 }

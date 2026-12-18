@@ -913,7 +913,11 @@ export function workspace(request) {
 }
 
 function peerRangeMessage(range, version) {
-  if (typeof range !== "string" || semver.validRange(range) === null) {
+  if (
+    typeof range !== "string" ||
+    range.length > 256 ||
+    semver.validRange(range) === null
+  ) {
     return "peerDependency must declare a valid npm semantic version range";
   }
   if (semver.valid(version) !== null && !semver.satisfies(version, range)) {
