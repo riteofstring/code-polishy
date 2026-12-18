@@ -235,29 +235,26 @@ func InstallSkillPackFromArchive(ctx context.Context, client *http.Client, dataR
 	if err := release.ValidateSkillPackLock(expected); err != nil {
 		return VerifiedSkillPack{}, err
 	}
-	resolvedRoot, err := ValidateSkillPackRoot(dataRoot, repoRoot)
-	if err != nil {
-		return VerifiedSkillPack{}, err
-	}
-	unlock, err := acquireSkillStoreLock(resolvedRoot)
-	if err != nil {
-		return VerifiedSkillPack{}, err
-	}
-	defer unlock()
-	target, err := SkillPackInstalledRoot(resolvedRoot, repoRoot, expected.Name, expected.Version, expected.TreeDigest)
-	if err != nil {
-		return VerifiedSkillPack{}, err
-	}
-	if verified, exists, err := existingSkillInstall(resolvedRoot, repoRoot, target, expected); err != nil {
-		return VerifiedSkillPack{}, err
-	} else if exists {
-		return verified, nil
+	if verified, exists, err := checkExistingSkillInstall(dataRoot, repoRoot, expected); err != nil || exists {
+		return verified, err
 	}
 	archiveBytes, _, err := DownloadSkillArchive(ctx, client, expected.Archive.URL, expected.Archive.SHA256, expected.Archive.Size)
 	if err != nil {
 		return VerifiedSkillPack{}, err
 	}
-	return publishSkillArchiveLocked(resolvedRoot, repoRoot, target, expected, archiveBytes)
+	return InstallSkillPackBytes(dataRoot, repoRoot, expected, archiveBytes)
+}
+
+func checkExistingSkillInstall(dataRoot, repoRoot string, expected release.SkillPackLock) (VerifiedSkillPack, bool, error) {
+	resolvedRoot, err := ValidateSkillPackRoot(dataRoot, repoRoot)
+	if err != nil {
+		return VerifiedSkillPack{}, false, err
+	}
+	target, err := SkillPackInstalledRoot(resolvedRoot, repoRoot, expected.Name, expected.Version, expected.TreeDigest)
+	if err != nil {
+		return VerifiedSkillPack{}, false, err
+	}
+	return existingSkillInstall(resolvedRoot, repoRoot, target, expected)
 }
 
 func InstallSkillPackBytes(dataRoot, repoRoot string, expected release.SkillPackLock, archiveBytes []byte) (VerifiedSkillPack, error) {
