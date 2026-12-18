@@ -641,6 +641,7 @@ func TestSupplementalSuitesRunOnlyThroughExplicitTestSelection(t *testing.T) {
 func TestMergeGateRunsRecommendedPipelineForConfiguredContentChange(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
+	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
 	writeEngineFile(t, root, "content/data.json", "{\"updated\":true}\n", 0o600)
 	commitEngineCandidate(t, root, "candidate")
@@ -877,6 +878,7 @@ func TestDocumentationChangedTestRunsZeroApplicationSuites(t *testing.T) {
 func TestMergeGateForcesFullWhenPolicyConfigurationChanges(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
+	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
 	configPath := filepath.Join(root, policy.ConfigFilename)
 	contents, err := os.ReadFile(configPath)
@@ -914,6 +916,7 @@ func TestMergeGateForcesFullWhenPolicyConfigurationChanges(t *testing.T) {
 func TestMergeGateDoesNotStartLaterSuitesAfterSuiteFailure(t *testing.T) {
 	t.Parallel()
 	root := contentRepository(t, nil)
+	installBehaviorReviewTestGuidance(t, root)
 	initializeEngineGitRepository(t, root)
 	configPath := filepath.Join(root, policy.ConfigFilename)
 	contents, err := os.ReadFile(configPath)

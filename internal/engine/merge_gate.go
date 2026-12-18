@@ -3,6 +3,7 @@ package engine
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -20,6 +21,7 @@ import (
 	"github.com/riteofstring/code-polishy/internal/supplychain"
 	"github.com/riteofstring/code-polishy/internal/testartifact"
 	testpolicy "github.com/riteofstring/code-polishy/internal/testing"
+	policyschema "github.com/riteofstring/code-polishy/schema"
 )
 
 type MergeGateExecutionPlan struct {
@@ -200,9 +202,14 @@ func (engine *Engine) mergeGateBaseExecutionPlan(base string) (MergeGateExecutio
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
 	}
-	_, baseConfigPath, baseConfigPresent, err := engine.configFileAt(selection.Base)
+	baseData, baseConfigPath, baseConfigPresent, err := engine.configFileAt(selection.Base)
 	if err != nil {
 		return MergeGateExecutionPlan{}, err
+	}
+	if baseConfigPresent {
+		if err := validateBaseConfigurationSyntax(baseData); err != nil {
+			return MergeGateExecutionPlan{}, fmt.Errorf("parse base configuration: %w", err)
+		}
 	}
 	mergeDecision, err := testpolicy.BuildMergeDecision(engine.Repository, selection)
 	if err != nil {
@@ -243,6 +250,25 @@ func (engine *Engine) configFileAt(base string) ([]byte, string, bool, error) {
 		return nil, "", false, fmt.Errorf("read base configuration: %w", err)
 	}
 	return data, normalized, present, nil
+}
+
+func validateBaseConfigurationSyntax(data []byte) error {
+	if len(data) == 0 {
+		return fmt.Errorf("base configuration is empty")
+	}
+	if err := policyschema.ValidateUniqueJSON(data, 64); err != nil {
+		return err
+	}
+	var header struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(data, &header); err != nil {
+		return err
+	}
+	if header.Version < 1 {
+		return fmt.Errorf("base configuration must declare a positive version")
+	}
+	return nil
 }
 
 func firstAdoptionMergeGateReason(path, base string) string {
