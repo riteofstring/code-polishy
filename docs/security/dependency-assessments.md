@@ -11,7 +11,9 @@ Go HTTP/1 server body-limit applicability reviewed on 2026-11-16 UTC.
 Fast-uri service boundaries and current advisories rechecked on 2026-11-20 UTC;
 the completed Go toolchain early-admission exception was removed that day.
 Cross-spawn Windows command handling and minimatch literal escaping reviewed
-on 2026-12-05 UTC.
+on 2026-12-05 UTC. All retained `not-affected` assessments rechecked unchanged
+on 2026-12-18 UTC (no `go.mod`, `tools/javascript/`, `providers/javascript/`, or
+HTTP server changes).
 Assessment owner: Codex, except the minimatch globparts assessments, which Claude owns.
 
 The vulnerability assessments cover `go.mod`, `tools/javascript/pnpm-lock.yaml`

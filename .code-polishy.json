@@ -2096,8 +2096,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2026-12-24"
       },
       {
         "id": "tooling-minimatch-escape-unreachable",
@@ -2113,8 +2113,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-cross-spawn-cli-unreachable",
@@ -2134,8 +2134,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2026-12-24"
       },
       {
         "id": "provider-minimatch-escape-unreachable",
@@ -2151,8 +2151,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-05",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "go-http-server-body-limit-absent",
@@ -2168,8 +2168,8 @@
         "impact": "Registry, advisory and download responses cannot enter the server response.requestTooLarge path; the broad govulncheck client and interface traces do not supply the advisory's server prerequisites.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-16",
-        "expires": "2026-12-11"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "tooling-minimatch-10-optimization-disabled",
@@ -2185,8 +2185,8 @@
         "impact": "Repository patterns cannot enable the optimizationLevel >= 2 preprocessing required for globparts amplification.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Claude",
-        "reviewed": "2026-11-29",
-        "expires": "2026-12-17"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-minimatch-10-optimization-disabled",
@@ -2202,8 +2202,8 @@
         "impact": "Repository patterns cannot enable the optimizationLevel >= 2 preprocessing required for globparts amplification.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Claude",
-        "reviewed": "2026-11-29",
-        "expires": "2026-12-17"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-host-canonicalization-unreachable",
@@ -2219,8 +2219,8 @@
         "impact": "Repository-controlled authorities cannot reach fast-uri host canonicalization or a host-based authorization decision through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-suffix-scheme-unreachable",
@@ -2236,8 +2236,8 @@
         "impact": "Repository input cannot reach suffix serialization and become an executable URI through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-03-17"
       },
       {
         "id": "provider-fast-uri-encoded-scheme-unreachable",
@@ -2253,8 +2253,8 @@
         "impact": "Repository-controlled percent-encoded schemes cannot become executable URLs or authorization keys through fast-uri in this provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-fast-uri-relative-path-unreachable",
@@ -2270,8 +2270,8 @@
         "impact": "Repository-controlled relative references cannot reach fast-uri and be conflated into resource, cache, or authorization identities through the provider.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-20",
-        "expires": "2026-12-07"
+        "reviewed": "2026-12-18",
+        "expires": "2027-03-17"
       },
       {
         "id": "tooling-zod-configuration-unreachable",
@@ -2287,8 +2287,8 @@
         "impact": "Repository-controlled arrays of invalid elements cannot reach Zod's issue-accumulating array validator through the sealed native analyzer.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-26",
-        "expires": "2026-12-10"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       },
       {
         "id": "provider-zod-configuration-unreachable",
@@ -2304,8 +2304,8 @@
         "impact": "Repository-controlled arrays of invalid elements cannot reach Zod's issue-accumulating array validator through the provider's configuration boundary.",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-11-26",
-        "expires": "2026-12-10"
+        "reviewed": "2026-12-18",
+        "expires": "2027-01-16"
       }
     ]
   }
