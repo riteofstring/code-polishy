@@ -447,3 +447,34 @@ authenticated manifest revision. An assessment-only update can retain the same
 Code Polishy release and scanner binary. The scan establishes no fixed package
 revision from a dependency's reported fixed version. Scanner findings cannot be
 repaired by rebuilding an application or by supplying project waivers.
+
+## Scanner package 1.0.3 (Trivy 0.76.2, beta reassessment)
+
+On December 21, 2026 UTC, scanner package `1.0.3` moves from Trivy `0.76.1` to
+aged official Trivy `0.76.2` (published November 5, 2026, over 30 days old,
+pinned at
+`docker.io/aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb`,
+Go `1.27.3`). Moving to `0.76.2` resolves the earlier `go-jose` (`CVE-2026-116587`),
+`containerd` (`CVE-2026-95839`), and `x/net` (`CVE-2026-78661`) advisories.
+Because no official Trivy release built on Go `1.27.5` exists yet as of
+December 21, 2026, `scanner-v1.0.3` uses a short 14-day reassessment deadline
+(`2027-01-04T00:00:00Z`) covering the seven remaining Go binary findings:
+
+- `CVE-2026-97044` (`golang.org/x/net@v0.62.0`, `stdlib@v1.27.3`): IDNA Punycode
+  CPU DoS on untrusted Unicode hostnames. Unreachable because database downloads
+  target fixed ASCII OCI endpoints and archive scans run offline
+  (`vulnerable_code_not_in_execute_path`).
+- `CVE-2026-97048` and `CVE-2026-97049` (`stdlib@v1.27.3`): `net/http` and
+  `mime/multipart` header parsing DoS. Unreachable because Trivy runs no HTTP
+  server and parses no untrusted multipart uploads
+  (`vulnerable_code_not_in_execute_path`).
+- `CVE-2026-97053` (`stdlib@v1.27.3`): HTTP/2 client connection-pool confusion
+  through an HTTPS proxy after plaintext `http://` traffic. Unreachable because
+  Code Polishy sets `GODEBUG=http2client=0` and issues only HTTPS requests to
+  the fixed OCI endpoint (`vulnerable_code_not_in_execute_path`).
+- `CVE-2026-97050` (`stdlib@v1.27.3`, `encoding/json` CPU/memory DoS) and
+  `CVE-2026-116591` (`github.com/klauspost/compress@v1.20.1`, zstd panic DoS):
+  owner-approved 14-day beta mitigations while awaiting an official Trivy
+  release built on Go `1.27.5`. Archive scans run offline (`--network=none`),
+  read-only, inside bounded container memory and timeout limits, and fail closed
+  on non-zero scanner exits (`inline_mitigations_already_exist`).
