@@ -2096,8 +2096,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-18",
-        "expires": "2026-12-24"
+        "reviewed": "2026-12-24",
+        "expires": "2026-12-30"
       },
       {
         "id": "tooling-minimatch-escape-unreachable",
@@ -2134,8 +2134,8 @@
         "basis": "unreachable",
         "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
         "owner": "Codex",
-        "reviewed": "2026-12-18",
-        "expires": "2026-12-24"
+        "reviewed": "2026-12-24",
+        "expires": "2026-12-30"
       },
       {
         "id": "provider-minimatch-escape-unreachable",
@@ -2391,6 +2391,23 @@
         "owner": "Antigravity",
         "reviewed": "2026-12-18",
         "expires": "2027-01-16"
+      },
+      {
+        "id": "provider-postcss-selector-parser-unreachable",
+        "ecosystem": "pnpm",
+        "advisory": "GHSA-67xj-gfww-g738",
+        "package": "postcss-selector-parser",
+        "affectedVersion": "7.1.6",
+        "scope": "providers/javascript/pnpm-lock.yaml",
+        "severity": "moderate",
+        "status": "not-affected",
+        "basis": "unreachable",
+        "reason": "The only resolved consumer is eslint-plugin-astro's no-unused-css-selector rule. providers/javascript/analysis.mjs enables only policy-owned JSX accessibility variants and astro/no-conflict-set-directives, disables inline configuration, and never loads target ESLint configuration.",
+        "impact": "Repository CSS selectors cannot reach postcss-selector-parser through the JavaScript provider.",
+        "evidence": "https://github.com/riteofstring/code-polishy/blob/main/docs/security/dependency-assessments.md",
+        "owner": "Antigravity",
+        "reviewed": "2026-12-24",
+        "expires": "2027-01-22"
       }
     ]
   }
