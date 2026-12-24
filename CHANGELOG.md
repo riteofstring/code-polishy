@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.36.0-beta.1 - 2026-12-24
+
+- Add Skill Packs Phase 1a: `skill-pack inspect`, `skill-pack lock`, and
+  `skill-pack setup` with isolated read-only private storage, canonical
+  `skillPacks[]` lockfile entries, owner-approved `.code-polishy.json`
+  configuration, phased `design-context` skill discovery (`intake`, `work`,
+  `verify`), `dependency-review` skill-pack reporting, and release-authenticated
+  `riteofstring-skills` 1.0.0 preset support (manifest version 9).
+- Remove `behavior-review` and `internal/finalstate` while preserving
+  architecture reviews and `checkpoint-gate`.
+- Bundle published scanner package `1.0.3` on aged Trivy `0.76.2` with a
+  14-day beta reassessment window through `2027-01-04`.
+
 ## 0.35.1 - 2026-12-04
 
 - Prepare the artifact scanner and download its vulnerability database before
