@@ -14,11 +14,12 @@ import (
 	"github.com/riteofstring/code-polishy/internal/repository"
 )
 
-const skillPolicyNote = "Read each selected skill's verified entrypointPath directly, apply invocation as its mode/argument directive, run only returned scriptPaths, never invoke ambient skills by bare name, and do not re-enter or restart selected skills if already executing or delegated by one."
+const skillPolicyNote = "Read each selected skill's verified entrypointPath directly, apply invocation as its mode/argument directive, run only returned scriptPaths, never invoke ambient skills by bare name, and do not re-enter or restart selected skills if already executing or delegated by one. You may also read an available skill's verified entrypointPath directly when the task matches its description."
 
 type RepositorySkillsContext struct {
-	Selected   []SelectedSkill `json:"selected"`
-	PolicyNote string          `json:"policyNote"`
+	Selected   []SelectedSkill  `json:"selected"`
+	Available  []AvailableSkill `json:"available,omitempty"`
+	PolicyNote string           `json:"policyNote"`
 }
 
 type SelectedSkill struct {
@@ -335,7 +336,8 @@ func (engine *Engine) resolveSkillContext(selection repository.Selection) (*Repo
 	}
 	matched := engine.collectMatchedSkills(skills, selection)
 	if len(matched) == 0 {
-		return &RepositorySkillsContext{Selected: []SelectedSkill{}, PolicyNote: skillPolicyNote}, nil
+		available := engine.collectAvailableSkills(skills, nil, map[string]pack.VerifiedSkillPack{})
+		return &RepositorySkillsContext{Selected: []SelectedSkill{}, Available: available, PolicyNote: skillPolicyNote}, nil
 	}
 	return engine.verifyAndBuildSelectedSkills(mergeMatchedSkills(matched))
 }
@@ -526,7 +528,8 @@ func (engine *Engine) verifyAndBuildSelectedSkills(merged []*matchedSkillCandida
 	if len(findings) > 0 {
 		return nil, findings
 	}
-	return &RepositorySkillsContext{Selected: selected, PolicyNote: skillPolicyNote}, nil
+	available := engine.collectAvailableSkills(engine.Repository.Config.Skills, selected, verifiedPacks)
+	return &RepositorySkillsContext{Selected: selected, Available: available, PolicyNote: skillPolicyNote}, nil
 }
 
 func (engine *Engine) buildVerifiedSelectedSkill(
