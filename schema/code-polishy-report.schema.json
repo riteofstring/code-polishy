@@ -363,6 +363,11 @@
           "maxItems": 65,
           "items": { "$ref": "#/$defs/selectedSkill" }
         },
+        "available": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": { "$ref": "#/$defs/availableSkill" }
+        },
         "policyNote": { "type": "string", "minLength": 1, "maxLength": 2048 }
       }
     },
@@ -407,6 +412,35 @@
             }
           }
         },
+        "routing": { "const": "direct-only" },
+        "invocation": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "entrypointPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "scriptPaths": { "$ref": "#/$defs/stringArray", "maxItems": 500 }
+      }
+    },
+    "availableSkill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "version",
+        "treeDigest",
+        "skill",
+        "routing",
+        "invocation",
+        "entrypointPath",
+        "scriptPaths"
+      ],
+      "properties": {
+        "pack": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "treeDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "skill": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 512 },
         "routing": { "const": "direct-only" },
         "invocation": { "type": "string", "minLength": 1, "maxLength": 128 },
         "entrypointPath": {

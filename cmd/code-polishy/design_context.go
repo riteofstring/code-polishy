@@ -123,10 +123,21 @@ func printSelectedSkills(output io.Writer, skills *engine.RepositorySkillsContex
 			fmt.Fprintf(output, "  SELECTED BY: %s %s\n", reason.Kind, reason.Value)
 		}
 	}
-	if len(skills.Selected) > 0 && skills.PolicyNote != "" {
+	for _, available := range skills.Available {
+		if available.Description != "" {
+			fmt.Fprintf(output, "AVAILABLE SKILL %s/%s (%s): %s\n", available.Pack, available.Skill, available.Version, available.Description)
+		} else {
+			fmt.Fprintf(output, "AVAILABLE SKILL %s/%s (%s)\n", available.Pack, available.Skill, available.Version)
+		}
+		fmt.Fprintf(output, "  ENTRYPOINT: %s\n  INVOCATION: %s\n", available.EntrypointPath, available.Invocation)
+		for _, script := range available.ScriptPaths {
+			fmt.Fprintf(output, "  SCRIPT: %s\n", script)
+		}
+	}
+	if (len(skills.Selected) > 0 || len(skills.Available) > 0) && skills.PolicyNote != "" {
 		fmt.Fprintf(output, "SKILL POLICY: %s\n", skills.PolicyNote)
 	}
-	return len(skills.Selected)
+	return len(skills.Selected) + len(skills.Available)
 }
 
 func isDesignContextModuleOption(argument string) bool {
