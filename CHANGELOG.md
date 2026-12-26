@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.36.0-beta.2 - 2026-12-26
+
+- Return a verified **Available skills** menu (with 1-line descriptions parsed
+  from `SKILL.md` frontmatter, verified entrypoints, invocations, and scripts)
+  in `design-context` output for approved installed skill packs so agents know
+  when to pick up non-default pack skills automatically.
+- Format the signed `artifact-security/scanner.json` envelope with Prettier.
+
 ## 0.36.0-beta.1 - 2026-12-24
 
 - Add Skill Packs Phase 1a: `skill-pack inspect`, `skill-pack lock`, and
