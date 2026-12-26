@@ -200,3 +200,18 @@ func TestManifestV8IdentityUnchangedByV9SkillPresetField(t *testing.T) {
 		t.Fatalf("v8 manifest identity or deadcode drifted: parsed=%+v expected=%+v", parsed, expected)
 	}
 }
+
+func TestCheckedInSkillPresetsCatalogIsValid(t *testing.T) {
+	t.Parallel()
+	data, err := os.ReadFile(filepath.Join("..", "..", filepath.FromSlash(SkillPresetPath)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := ParseSkillPresetCatalog(data)
+	if err != nil {
+		t.Fatalf("ParseSkillPresetCatalog failed on %s: %v", SkillPresetPath, err)
+	}
+	if len(catalog.Presets) == 0 || catalog.Presets[0].Name != "riteofstring-skills" {
+		t.Fatalf("unexpected checked-in presets: %+v", catalog.Presets)
+	}
+}

@@ -1,4 +1,76 @@
 {
   "presetVersion": 1,
-  "presets": []
+  "presets": [
+    {
+      "name": "riteofstring-skills",
+      "defaultSkill": "supervise",
+      "lock": {
+        "name": "riteofstring-skills",
+        "version": "1.0.0",
+        "treeDigest": "6c05fdb6c5d0ec76643b771dd29a737a63050326224b643e5746561850defda7",
+        "archive": {
+          "url": "https://github.com/riteofstring/skills/releases/download/v1.0.0/riteofstring-skills-1.0.0.zip",
+          "sha256": "f8b8c4c6edc9b94d25c05beba54c15832b16bf1a1301bde20ae5465e5fce5a0c",
+          "size": 913743
+        },
+        "skills": [
+          {
+            "id": "ambition",
+            "canInvokeSiblingSkills": true,
+            "supportsRoutingControl": true,
+            "directInvocation": "ambition --no-skills"
+          },
+          {
+            "id": "builder",
+            "canInvokeSiblingSkills": true,
+            "supportsRoutingControl": true,
+            "directInvocation": "builder --no-skills"
+          },
+          {
+            "id": "council",
+            "canInvokeSiblingSkills": false,
+            "supportsRoutingControl": false,
+            "directInvocation": "council"
+          },
+          {
+            "id": "lexicon",
+            "canInvokeSiblingSkills": false,
+            "supportsRoutingControl": false,
+            "directInvocation": "lexicon"
+          },
+          {
+            "id": "simple",
+            "canInvokeSiblingSkills": false,
+            "supportsRoutingControl": false,
+            "directInvocation": "simple"
+          },
+          {
+            "id": "supervise",
+            "canInvokeSiblingSkills": true,
+            "supportsRoutingControl": true,
+            "directInvocation": "supervise"
+          },
+          {
+            "id": "systematic",
+            "canInvokeSiblingSkills": false,
+            "supportsRoutingControl": false,
+            "directInvocation": "systematic"
+          }
+        ]
+      },
+      "starterConfig": {
+        "packs": [
+          {
+            "name": "riteofstring-skills"
+          }
+        ],
+        "default": {
+          "pack": "riteofstring-skills",
+          "skill": "supervise",
+          "phase": "verify"
+        },
+        "rules": []
+      }
+    }
+  ]
 }

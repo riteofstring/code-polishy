@@ -673,6 +673,18 @@ characters.
   dependency of ESLint, `typescript-estree`, and Volar services comparing fixed
   tool and compiler versions (`not-affected`, expires 2027-01-16).
 
+## PostCSS selector parser
+
+[GHSA-67xj-gfww-g738](https://github.com/advisories/GHSA-67xj-gfww-g738)
+(moderate) affects `postcss-selector-parser` `7.1.6` in
+`providers/javascript/pnpm-lock.yaml` (quadratic selector parsing complexity,
+fixed in `7.1.8`). The sole resolved consumer is `eslint-plugin-astro`'s
+`no-unused-css-selector` rule. As noted under `Source maps`,
+[`analysis.mjs`](../../providers/javascript/analysis.mjs) never enables
+`astro/no-unused-css-selector`, disables inline configuration, and does not load
+target ESLint configuration (`not-affected`, reviewed 2026-12-24, expires
+2027-01-22).
+
 ## Verification and limits
 
 The analysis uses the current repository call sites, exact resolved package
